@@ -14,6 +14,8 @@ class MatchFilter(django_filters.FilterSet):
     class Meta:
         model = Match
         fields = [
+            "group_name",
+            "is_knockout",
             "season",
             "season__league",
             "home_team",

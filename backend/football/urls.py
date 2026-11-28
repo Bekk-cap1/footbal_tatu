@@ -15,6 +15,7 @@ for prefix, view in [
     ("performances", views.PerformanceViewSet),
     ("news", views.NewsViewSet),
     ("health", views.HealthView),
+    ("data-sources", views.SourceDatasetViewSet),
 ]:
     router.register(prefix, view, basename=prefix)
 urlpatterns = [

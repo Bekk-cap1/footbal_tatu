@@ -129,3 +129,12 @@ def test_match_team_and_date_filters(client, game):
     assert client.get("/api/v1/matches/?kickoff_after=2100-01-01T00:00:00Z").data["count"] == 0
     assert client.get("/api/v1/matches/?kickoff_before=2000-01-01T00:00:00Z").data["count"] == 0
     assert client.get("/api/v1/matches/?kickoff_after=invalid").status_code == 400
+
+
+def test_provenance_cannot_be_forged_via_public_api(staff):
+    response = staff.post(
+        "/api/v1/teams/", {"name": "Manual", "source_url": "https://fake.invalid/"}
+    )
+    assert response.status_code == 201
+    assert response.data["source_url"] == ""
+    assert staff.post("/api/v1/data-sources/", {}).status_code == 405

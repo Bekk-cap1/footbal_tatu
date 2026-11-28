@@ -1,10 +1,29 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
-from .models import Coach, League, Match, News, Performance, Player, Referee, Season, Team
+from .models import (
+    Coach,
+    League,
+    Match,
+    News,
+    Performance,
+    Player,
+    Referee,
+    Season,
+    SourceDataset,
+    Team,
+)
 
 
-class ValidatedSerializer(serializers.ModelSerializer):
+class ProvenanceSerializer(serializers.ModelSerializer):
+    def get_fields(self):
+        fields = super().get_fields()
+        fields["source_url"] = serializers.URLField(read_only=True)
+        fields["source_retrieved_at"] = serializers.DateTimeField(read_only=True)
+        return fields
+
+
+class ValidatedSerializer(ProvenanceSerializer):
     def validate(self, attrs):
         instance = self.Meta.model()
         if self.instance:
@@ -75,6 +94,9 @@ class MatchSerializer(ValidatedSerializer):
             "referee",
             "kickoff",
             "venue",
+            "group_name",
+            "is_knockout",
+            "is_technical",
             "round",
             "status",
             "home_score",
@@ -95,3 +117,21 @@ class NewsSerializer(ValidatedSerializer):
         model = News
         fields = ["id", "title", "body", "photo", "published", "updated_at"]
         read_only_fields = ["updated_at"]
+
+
+class SourceDatasetSerializer(ProvenanceSerializer):
+    class Meta:
+        model = SourceDataset
+        fields = [
+            "id",
+            "season",
+            "provider",
+            "coverage",
+            "method",
+            "checksum",
+            "match_count",
+            "notes",
+            "source_url",
+            "source_retrieved_at",
+        ]
+        read_only_fields = fields

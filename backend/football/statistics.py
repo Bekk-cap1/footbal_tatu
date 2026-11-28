@@ -17,6 +17,7 @@ class SeasonQuery(serializers.Serializer):
 
 class StandingSerializer(serializers.Serializer):
     rank = serializers.IntegerField()
+    group_name = serializers.CharField(allow_blank=True)
     team_id = serializers.UUIDField()
     team_name = serializers.CharField()
     played = serializers.IntegerField()
@@ -79,7 +80,7 @@ class StandingsView(SeasonStatistics):
     @extend_schema(parameters=[season_parameter])
     def get(self, request):
         season = self.get_season()
-        matches = Match.objects.filter(season=season).order_by()
+        matches = Match.objects.filter(season=season, is_knockout=False).order_by()
         table = {}
         # UNION ALL keeps both sides in one database snapshot during score corrections.
         grouped = []
@@ -88,7 +89,7 @@ class StandingsView(SeasonStatistics):
             own, other = f"{side}_score", f"{opponent}_score"
             grouped.append(
                 matches.values(
-                    team_id=F(f"{side}_team_id"), team_name=F(f"{side}_team__name")
+                    "group_name", team_id=F(f"{side}_team_id"), team_name=F(f"{side}_team__name")
                 ).annotate(
                     played=Count("id", filter=played),
                     won=Count("id", filter=played & Q(**{f"{own}__gt": F(other)})),
@@ -99,11 +100,12 @@ class StandingsView(SeasonStatistics):
                 )
             )
         for row in grouped[0].union(grouped[1], all=True).order_by():
-            team = row["team_id"]
+            team = (row["group_name"], row["team_id"])
             result = table.setdefault(
                 team,
                 dict(
-                    team_id=team,
+                    team_id=row["team_id"],
+                    group_name=row["group_name"],
                     team_name=row["team_name"],
                     played=0,
                     won=0,
@@ -121,6 +123,7 @@ class StandingsView(SeasonStatistics):
         rows = sorted(
             table.values(),
             key=lambda r: (
+                r["group_name"],
                 -r["points"],
                 -r["goal_difference"],
                 -r["goals_for"],
@@ -128,8 +131,11 @@ class StandingsView(SeasonStatistics):
                 str(r["team_id"]),
             ),
         )
-        for rank, row in enumerate(rows, 1):
-            row["rank"] = rank
+        ranks = {}
+        for row in rows:
+            group = row["group_name"]
+            ranks[group] = ranks.get(group, 0) + 1
+            row["rank"] = ranks[group]
         return self.paginated(rows)
 
 

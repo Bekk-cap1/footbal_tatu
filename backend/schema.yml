@@ -188,6 +188,88 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/data-sources/:
+    get:
+      operationId: v1_data_sources_list
+      parameters:
+      - in: query
+        name: coverage
+        schema:
+          type: string
+          enum:
+          - complete
+          - metadata
+          - partial
+        description: |-
+          * `complete` - Complete results
+          * `partial` - Partial results
+          * `metadata` - Tournament metadata only
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: provider
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: season
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSourceDatasetList'
+          description: ''
+  /api/v1/data-sources/{id}/:
+    get:
+      operationId: v1_data_sources_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this source dataset.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourceDataset'
+          description: ''
   /api/v1/health/:
     get:
       operationId: v1_health_list
@@ -396,10 +478,18 @@ paths:
           type: string
           format: uuid
       - in: query
+        name: group_name
+        schema:
+          type: string
+      - in: query
         name: home_team
         schema:
           type: string
           format: uuid
+      - in: query
+        name: is_knockout
+        schema:
+          type: boolean
       - in: query
         name: kickoff_after
         schema:
@@ -1835,10 +1925,30 @@ components:
         team:
           type: string
           format: uuid
+        source_url:
+          type: string
+          format: uri
+          readOnly: true
+        source_retrieved_at:
+          type: string
+          format: date-time
+          readOnly: true
       required:
       - id
       - name
+      - source_retrieved_at
+      - source_url
       - team
+    CoverageEnum:
+      enum:
+      - complete
+      - partial
+      - metadata
+      type: string
+      description: |-
+        * `complete` - Complete results
+        * `partial` - Partial results
+        * `metadata` - Tournament metadata only
     Health:
       type: object
       properties:
@@ -1863,9 +1973,19 @@ components:
             maxLength: 200
           - type: string
             maxLength: 0
+        source_url:
+          type: string
+          format: uri
+          readOnly: true
+        source_retrieved_at:
+          type: string
+          format: date-time
+          readOnly: true
       required:
       - id
       - name
+      - source_retrieved_at
+      - source_url
     Match:
       type: object
       properties:
@@ -1900,11 +2020,19 @@ components:
         venue:
           type: string
           maxLength: 200
+        group_name:
+          type: string
+          maxLength: 100
+        is_knockout:
+          type: boolean
+        is_technical:
+          type: boolean
         round:
           type: integer
           maximum: 9223372036854775807
           minimum: 0
           format: int64
+          nullable: true
         status:
           $ref: '#/components/schemas/StatusEnum'
         home_score:
@@ -1923,6 +2051,14 @@ components:
           type: string
           format: date-time
           readOnly: true
+        source_url:
+          type: string
+          format: uri
+          readOnly: true
+        source_retrieved_at:
+          type: string
+          format: date-time
+          readOnly: true
       required:
       - away_team
       - away_team_detail
@@ -1931,6 +2067,8 @@ components:
       - id
       - kickoff
       - season
+      - source_retrieved_at
+      - source_url
       - updated_at
     News:
       type: object
@@ -1958,9 +2096,19 @@ components:
           type: string
           format: date-time
           readOnly: true
+        source_url:
+          type: string
+          format: uri
+          readOnly: true
+        source_retrieved_at:
+          type: string
+          format: date-time
+          readOnly: true
       required:
       - body
       - id
+      - source_retrieved_at
+      - source_url
       - title
       - updated_at
     PaginatedCoachList:
@@ -2147,6 +2295,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Season'
+    PaginatedSourceDatasetList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceDataset'
     PaginatedTeamList:
       type: object
       required:
@@ -2183,6 +2354,14 @@ components:
         team:
           type: string
           format: uuid
+        source_url:
+          type: string
+          format: uri
+          readOnly: true
+        source_retrieved_at:
+          type: string
+          format: date-time
+          readOnly: true
     PatchedLeague:
       type: object
       properties:
@@ -2200,6 +2379,14 @@ components:
             maxLength: 200
           - type: string
             maxLength: 0
+        source_url:
+          type: string
+          format: uri
+          readOnly: true
+        source_retrieved_at:
+          type: string
+          format: date-time
+          readOnly: true
     PatchedMatch:
       type: object
       properties:
@@ -2234,11 +2421,19 @@ components:
         venue:
           type: string
           maxLength: 200
+        group_name:
+          type: string
+          maxLength: 100
+        is_knockout:
+          type: boolean
+        is_technical:
+          type: boolean
         round:
           type: integer
           maximum: 9223372036854775807
           minimum: 0
           format: int64
+          nullable: true
         status:
           $ref: '#/components/schemas/StatusEnum'
         home_score:
@@ -2254,6 +2449,14 @@ components:
           format: int64
           nullable: true
         updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        source_url:
+          type: string
+          format: uri
+          readOnly: true
+        source_retrieved_at:
           type: string
           format: date-time
           readOnly: true
@@ -2280,6 +2483,14 @@ components:
         published:
           type: boolean
         updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        source_url:
+          type: string
+          format: uri
+          readOnly: true
+        source_retrieved_at:
           type: string
           format: date-time
           readOnly: true
@@ -2319,6 +2530,14 @@ components:
           maximum: 9223372036854775807
           minimum: 0
           format: int64
+        source_url:
+          type: string
+          format: uri
+          readOnly: true
+        source_retrieved_at:
+          type: string
+          format: date-time
+          readOnly: true
     PatchedPlayer:
       type: object
       properties:
@@ -2340,6 +2559,14 @@ components:
         position:
           type: string
           maxLength: 30
+        source_url:
+          type: string
+          format: uri
+          readOnly: true
+        source_retrieved_at:
+          type: string
+          format: date-time
+          readOnly: true
     PatchedReferee:
       type: object
       properties:
@@ -2350,6 +2577,14 @@ components:
         name:
           type: string
           maxLength: 150
+        source_url:
+          type: string
+          format: uri
+          readOnly: true
+        source_retrieved_at:
+          type: string
+          format: date-time
+          readOnly: true
     PatchedSeason:
       type: object
       properties:
@@ -2369,6 +2604,14 @@ components:
         ends_on:
           type: string
           format: date
+        source_url:
+          type: string
+          format: uri
+          readOnly: true
+        source_retrieved_at:
+          type: string
+          format: date-time
+          readOnly: true
     PatchedTeam:
       type: object
       properties:
@@ -2389,6 +2632,14 @@ components:
         city:
           type: string
           maxLength: 100
+        source_url:
+          type: string
+          format: uri
+          readOnly: true
+        source_retrieved_at:
+          type: string
+          format: date-time
+          readOnly: true
     Performance:
       type: object
       properties:
@@ -2425,10 +2676,20 @@ components:
           maximum: 9223372036854775807
           minimum: 0
           format: int64
+        source_url:
+          type: string
+          format: uri
+          readOnly: true
+        source_retrieved_at:
+          type: string
+          format: date-time
+          readOnly: true
       required:
       - id
       - match
       - player
+      - source_retrieved_at
+      - source_url
       - team
     Player:
       type: object
@@ -2451,10 +2712,20 @@ components:
         position:
           type: string
           maxLength: 30
+        source_url:
+          type: string
+          format: uri
+          readOnly: true
+        source_retrieved_at:
+          type: string
+          format: date-time
+          readOnly: true
       required:
       - id
       - name
       - number
+      - source_retrieved_at
+      - source_url
       - team
     PlayerStats:
       type: object
@@ -2492,9 +2763,19 @@ components:
         name:
           type: string
           maxLength: 150
+        source_url:
+          type: string
+          format: uri
+          readOnly: true
+        source_retrieved_at:
+          type: string
+          format: date-time
+          readOnly: true
       required:
       - id
       - name
+      - source_retrieved_at
+      - source_url
     RefereeStats:
       type: object
       properties:
@@ -2534,17 +2815,78 @@ components:
         ends_on:
           type: string
           format: date
+        source_url:
+          type: string
+          format: uri
+          readOnly: true
+        source_retrieved_at:
+          type: string
+          format: date-time
+          readOnly: true
       required:
       - ends_on
       - id
       - league
       - name
+      - source_retrieved_at
+      - source_url
       - starts_on
+    SourceDataset:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        season:
+          type: string
+          format: uuid
+          readOnly: true
+        provider:
+          type: string
+          readOnly: true
+        coverage:
+          allOf:
+          - $ref: '#/components/schemas/CoverageEnum'
+          readOnly: true
+        method:
+          type: string
+          readOnly: true
+        checksum:
+          type: string
+          readOnly: true
+        match_count:
+          type: integer
+          readOnly: true
+        notes:
+          type: string
+          readOnly: true
+        source_url:
+          type: string
+          format: uri
+          readOnly: true
+        source_retrieved_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - checksum
+      - coverage
+      - id
+      - match_count
+      - method
+      - notes
+      - provider
+      - season
+      - source_retrieved_at
+      - source_url
     Standing:
       type: object
       properties:
         rank:
           type: integer
+        group_name:
+          type: string
         team_id:
           type: string
           format: uuid
@@ -2571,6 +2913,7 @@ components:
       - goal_difference
       - goals_against
       - goals_for
+      - group_name
       - lost
       - played
       - points
@@ -2633,9 +2976,19 @@ components:
         city:
           type: string
           maxLength: 100
+        source_url:
+          type: string
+          format: uri
+          readOnly: true
+        source_retrieved_at:
+          type: string
+          format: date-time
+          readOnly: true
       required:
       - id
       - name
+      - source_retrieved_at
+      - source_url
   securitySchemes:
     cookieAuth:
       type: apiKey

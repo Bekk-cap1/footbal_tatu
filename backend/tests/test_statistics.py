@@ -124,3 +124,35 @@ def test_unplayed_teams_and_deterministic_ties(client, game):
     page = client.get(url("standings", match) + "&page_size=1&page=2")
     assert len(page.data["results"]) == 1
     assert page.data["results"][0]["rank"] == 2
+
+
+def test_groups_are_ranked_independently_and_knockout_excluded(client, game):
+    match, _ = game
+    Match.objects.filter(pk=match.pk).update(group_name="A")
+    Match.objects.create(
+        season=match.season,
+        home_team=match.home_team,
+        away_team=match.away_team,
+        kickoff=timezone.now(),
+        status="finished",
+        home_score=0,
+        away_score=1,
+        group_name="B",
+    )
+    Match.objects.create(
+        season=match.season,
+        home_team=match.home_team,
+        away_team=match.away_team,
+        kickoff=timezone.now(),
+        status="finished",
+        home_score=20,
+        away_score=0,
+        group_name="Final",
+        is_knockout=True,
+    )
+    rows = client.get(url("standings", match)).data["results"]
+    assert len(rows) == 4
+    assert [row["rank"] for row in rows] == [1, 2, 1, 2]
+    assert rows[0]["team_name"] == "Alpha"
+    assert rows[2]["team_name"] == "Beta"
+    assert sum(row["goals_for"] for row in rows) == 4

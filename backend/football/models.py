@@ -7,6 +7,8 @@ from django.db.models import F, Q
 
 class Record(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    source_url = models.URLField(max_length=500, blank=True)
+    source_retrieved_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -89,7 +91,10 @@ class Match(Record):
     )
     kickoff = models.DateTimeField(db_index=True)
     venue = models.CharField(max_length=200, blank=True)
-    round = models.PositiveSmallIntegerField(default=1)
+    group_name = models.CharField(max_length=100, blank=True, db_index=True)
+    is_knockout = models.BooleanField(default=False)
+    is_technical = models.BooleanField(default=False)
+    round = models.PositiveSmallIntegerField(null=True, blank=True)
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.SCHEDULED)
     home_score = models.PositiveSmallIntegerField(null=True, blank=True)
     away_score = models.PositiveSmallIntegerField(null=True, blank=True)
@@ -202,3 +207,18 @@ class News(Record):
     body = models.TextField(max_length=50000)
     photo = models.URLField(blank=True)
     published = models.BooleanField(default=False)
+
+
+class SourceDataset(Record):
+    class Coverage(models.TextChoices):
+        COMPLETE = "complete", "Complete results"
+        PARTIAL = "partial", "Partial results"
+        METADATA = "metadata", "Tournament metadata only"
+
+    season = models.OneToOneField(Season, on_delete=models.CASCADE, related_name="dataset")
+    provider = models.CharField(max_length=40)
+    coverage = models.CharField(max_length=12, choices=Coverage.choices)
+    method = models.CharField(max_length=30)
+    checksum = models.CharField(max_length=64)
+    match_count = models.PositiveIntegerField(default=0)
+    notes = models.TextField(blank=True)

@@ -142,3 +142,10 @@ class HealthView(viewsets.ViewSet):
     @extend_schema(responses=HealthSerializer)
     def list(self, request):
         return Response({"status": "ok"}, status=status.HTTP_200_OK)
+
+
+class SourceDatasetViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = models.SourceDataset.objects.all()
+    serializer_class = api.SourceDatasetSerializer
+    filterset_fields = ["season", "provider", "coverage"]
+    ordering_fields = ["source_retrieved_at"]
