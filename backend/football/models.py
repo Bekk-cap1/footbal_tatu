@@ -103,7 +103,20 @@ class Match(Record):
 
     class Meta(Record.Meta):
         ordering = ["-kickoff", "id"]
-        indexes = [models.Index(fields=["season", "status", "kickoff"])]
+        indexes = [
+            models.Index(fields=["season", "status", "kickoff"]),
+            models.Index(fields=["season", "-kickoff", "id"], name="match_season_calendar_idx"),
+            models.Index(
+                fields=["season", "group_name", "home_team", "status", "home_score", "away_score"],
+                condition=Q(is_knockout=False),
+                name="match_home_standings_idx",
+            ),
+            models.Index(
+                fields=["season", "group_name", "away_team", "status", "home_score", "away_score"],
+                condition=Q(is_knockout=False),
+                name="match_away_standings_idx",
+            ),
+        ]
         constraints = [
             models.CheckConstraint(
                 condition=~Q(home_team=F("away_team")), name="different_match_teams"
@@ -125,6 +138,13 @@ class Match(Record):
             ),
         ]
 
+    @classmethod
+    def from_db(cls, db, field_names, values, *, fetch_mode=None):
+        instance = super().from_db(db, field_names, values, fetch_mode=fetch_mode)
+        if "season_id" in field_names:
+            instance._previous_season_id = instance.season_id
+        return instance
+
     def clean(self):
         errors = {}
         if self.home_team_id and self.home_team_id == self.away_team_id:
@@ -134,20 +154,30 @@ class Match(Record):
             errors["status"] = "Live/finished matches require both scores."
         if not scored and (self.home_score is not None or self.away_score is not None):
             errors["status"] = "Scheduled/cancelled matches must have no scores."
-        if self.pk and Match.objects.filter(pk=self.pk).exists():
-            old = Match.objects.get(pk=self.pk)
-            if self.performances.exists() and any(
-                getattr(old, field) != getattr(self, field)
+        old = (
+            Match.objects.filter(pk=self.pk)
+            .values("home_team_id", "away_team_id", "season_id")
+            .first()
+        )
+        if old:
+            totals = dict(
+                self.performances.order_by()
+                .values("team_id")
+                .annotate(goals=models.Sum("goals"))
+                .values_list("team_id", "goals")
+            )
+            if totals and any(
+                old[field] != getattr(self, field)
                 for field in ["home_team_id", "away_team_id", "season_id"]
             ):
                 errors["home_team"] = "Remove performances before changing participants or season."
+            if totals and not scored:
+                errors["status"] = "Remove performances before marking a match unplayed."
             for team_id, score in [
                 (self.home_team_id, self.home_score),
                 (self.away_team_id, self.away_score),
             ]:
-                recorded = self.performances.filter(team_id=team_id).aggregate(
-                    total=models.Sum("goals", default=0)
-                )["total"]
+                recorded = totals.get(team_id, 0)
                 if recorded and (score is None or recorded > score):
                     errors["status"] = "Score cannot be below recorded player goals."
         if errors:

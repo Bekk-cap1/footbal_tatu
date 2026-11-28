@@ -20,6 +20,7 @@ def identity(provider, entity, external_id):
 def upsert(model, provider, entity, external_id, values, force):
     pk = identity(provider, entity, external_id)
     instance = model.objects.select_for_update().filter(pk=pk).first()
+    existing = instance is not None
     if instance is None:
         instance = model(pk=pk)
     elif (
@@ -29,6 +30,20 @@ def upsert(model, provider, entity, external_id, values, force):
     ):
         raise ValidationError(f"{entity} {external_id} was edited locally after its last import.")
     values = {**values, "source_external_id": external_id}
+    unchanged = existing and all(
+        getattr(instance, model._meta.get_field(key).attname) == getattr(value, "pk", value)
+        for key, value in values.items()
+        if key != "source_retrieved_at"
+    )
+    if unchanged:
+        # Refresh provenance without revalidating unchanged facts or firing result events.
+        instance.source_retrieved_at = values["source_retrieved_at"]
+        instance.source_imported_at = timezone.now()
+        model.objects.filter(pk=pk).update(
+            source_retrieved_at=instance.source_retrieved_at,
+            source_imported_at=instance.source_imported_at,
+        )
+        return instance
     for key, value in values.items():
         setattr(instance, key, value)
     instance.full_clean()

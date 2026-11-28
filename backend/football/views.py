@@ -12,6 +12,7 @@ from rest_framework.response import Response
 from . import models
 from . import serializers as api
 from .filters import MatchFilter
+from .pagination import MatchPagination
 
 
 @contextmanager
@@ -60,7 +61,7 @@ class LeagueViewSet(SafeViewSet):
 
 
 class SeasonViewSet(SafeViewSet):
-    queryset = models.Season.objects.select_related("league")
+    queryset = models.Season.objects.all()
     serializer_class = api.SeasonSerializer
     filterset_fields = ["league"]
     ordering_fields = ["starts_on", "name"]
@@ -74,7 +75,7 @@ class TeamViewSet(SafeViewSet):
 
 
 class PlayerViewSet(SafeViewSet):
-    queryset = models.Player.objects.select_related("team")
+    queryset = models.Player.objects.all()
     serializer_class = api.PlayerSerializer
     filterset_fields = ["team", "position"]
     search_fields = ["name"]
@@ -82,7 +83,7 @@ class PlayerViewSet(SafeViewSet):
 
 
 class CoachViewSet(SafeViewSet):
-    queryset = models.Coach.objects.select_related("team")
+    queryset = models.Coach.objects.all()
     serializer_class = api.CoachSerializer
     filterset_fields = ["team"]
     search_fields = ["name"]
@@ -97,14 +98,15 @@ class RefereeViewSet(SafeViewSet):
 
 
 class MatchViewSet(SafeViewSet):
-    queryset = models.Match.objects.select_related("home_team", "away_team", "season", "referee")
+    pagination_class = MatchPagination
+    queryset = models.Match.objects.select_related("home_team", "away_team")
     serializer_class = api.MatchSerializer
     filterset_class = MatchFilter
     ordering_fields = ["kickoff", "round", "created_at"]
 
 
 class PerformanceViewSet(SafeViewSet):
-    queryset = models.Performance.objects.select_related("match", "player", "team")
+    queryset = models.Performance.objects.all()
     serializer_class = api.PerformanceSerializer
     filterset_fields = ["match", "player", "team", "match__season"]
     ordering_fields = ["goals", "assists", "created_at"]

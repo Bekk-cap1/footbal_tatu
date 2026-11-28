@@ -115,3 +115,22 @@ def test_celery_security_and_retry_limits():
         "sync-selected-tournaments",
         "prune-published-events",
     }
+
+
+def test_match_move_notifies_old_and_new_seasons(staff, game):
+    from football.models import Season
+
+    match, _ = game
+    moved = Season.objects.create(
+        league=match.season.league,
+        name="Moved",
+        starts_on=match.season.starts_on,
+        ends_on=match.season.ends_on,
+    )
+    MatchEvent.objects.all().delete()
+    response = staff.patch(f"/api/v1/matches/{match.pk}/", {"season": str(moved.pk)})
+    assert response.status_code == 200
+    assert set(MatchEvent.objects.values_list("season_id", flat=True)) == {
+        match.season_id,
+        moved.pk,
+    }

@@ -68,7 +68,7 @@ class SeasonStatistics(GenericAPIView):
     def get_season(self):
         query = SeasonQuery(data=self.request.query_params)
         query.is_valid(raise_exception=True)
-        return get_object_or_404(Season, pk=query.validated_data["season"])
+        return get_object_or_404(Season.objects.only("pk"), pk=query.validated_data["season"])
 
     def paginated(self, rows):
         page = self.paginate_queryset(rows)
@@ -92,10 +92,10 @@ class StandingsView(SeasonStatistics):
                 matches.values(
                     "group_name", team_id=F(f"{side}_team_id"), team_name=F(f"{side}_team__name")
                 ).annotate(
-                    played=Count("id", filter=played),
-                    won=Count("id", filter=played & Q(**{f"{own}__gt": F(other)})),
-                    drawn=Count("id", filter=played & Q(**{own: F(other)})),
-                    lost=Count("id", filter=played & Q(**{f"{own}__lt": F(other)})),
+                    played=Count(own, filter=played),
+                    won=Count(own, filter=played & Q(**{f"{own}__gt": F(other)})),
+                    drawn=Count(own, filter=played & Q(**{own: F(other)})),
+                    lost=Count(own, filter=played & Q(**{f"{own}__lt": F(other)})),
                     goals_for=Sum(own, filter=played, default=0),
                     goals_against=Sum(other, filter=played, default=0),
                 )
@@ -227,7 +227,12 @@ class SourcePlayerStatsView(SeasonStatistics):
         responses=SourcePlayerPageSerializer,
     )
     def get(self, request):
-        dataset = get_object_or_404(SourceDataset, season=self.get_season())
+        dataset = get_object_or_404(
+            SourceDataset.objects.only(
+                "provider", "source_url", "source_retrieved_at", "reported_player_statistics"
+            ),
+            season=self.get_season(),
+        )
         response = self.paginated(dataset.reported_player_statistics)
         response.data.update(
             provider=dataset.provider,
