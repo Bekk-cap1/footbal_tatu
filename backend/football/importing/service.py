@@ -121,6 +121,7 @@ def import_bundle(payload, *, dry_run=False, force=False):
         SourceDataset.objects.update_or_create(
             pk=dataset_id,
             defaults={
+                "source_external_id": row["id"],
                 "season": season,
                 "provider": provider,
                 "coverage": row["coverage"],

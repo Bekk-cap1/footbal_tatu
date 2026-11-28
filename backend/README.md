@@ -5,15 +5,16 @@
 The React/Vite frontend calls `apiv2.uzllf.uz` directly. Its referee/coach tables
 also generate random fallback numbers. The original backend contained settings
 and an empty users app, with no domain models or API routes. This implementation
-changes only backend files. It does **not** repoint or deploy the frontend, import
-third-party data, or replace those random frontend values. A later frontend task
+changes only backend files. It imports verified historical futsal records and
+supports an explicitly selected live federation tournament. It does **not**
+repoint or deploy the frontend or replace those random frontend values. A later frontend task
 must switch its API base URL and adopt the documented response format.
 
 ## Stack and local setup
 
 Python 3.14, Django, Django REST Framework, PostgreSQL/psycopg, django-filter,
 drf-spectacular, django-environ, django-cors-headers, django-axes, Argon2,
-WhiteNoise, Gunicorn, Redis, uv, Ruff, pytest, pytest-django, coverage and pip-audit.
+WhiteNoise, Gunicorn, Redis, httpx, uv, Ruff, pytest, pytest-django, coverage and pip-audit.
 `uv.lock` is authoritative; `requirements.txt` is a generated production export.
 SQLite is supported for local development only. Production requires PostgreSQL.
 
@@ -23,13 +24,15 @@ From `backend/`:
 # Copy .env.example to .env (PowerShell: Copy-Item .env.example .env)
 uv sync --locked
 uv run python manage.py migrate
+uv run python manage.py import_futsal_snapshot
 uv run python manage.py createsuperuser
 uv run python manage.py runserver
 ```
 
 Generate a real secret with `uv run python -c "import secrets; print(secrets.token_urlsafe(64))"`
-and save it privately in `.env`. URL-safe secrets avoid Docker Compose interpolation. Keep `DEBUG=True` for local HTTP development.
-The new settings use `DATABASE_URL`; the old separate DATABASE_* variables are
+and save it privately in `.env`. URL-safe secrets avoid Docker Compose interpolation. Keep `DJANGO_DEBUG=True` for local HTTP development.
+`DJANGO_DEBUG` takes precedence over the legacy `DEBUG` variable; this avoids
+unrelated inherited values such as `DEBUG=release`. The new settings use `DATABASE_URL`; the old separate DATABASE_* variables are
 replaced. Existing `.env` files must be updated accordingly.
 
 For local PostgreSQL and Redis, set `POSTGRES_PASSWORD` in `.env`, then:
@@ -72,10 +75,11 @@ writes go through the transactional API so admin edits cannot bypass its locks.
 | `matches` | Season, teams, referee, kickoff, round, status, scores |
 | `performances` | Player appearances, goals, assists, cards; `match`, `player`, `team`, `match__season` |
 | `news` | Draft/published news; anonymous readers see published entries only |
+| `data-sources` | Read-only source URLs, retrieval dates, coverage, checksums and reported player totals |
 | `health` | Lightweight process liveness; not a database readiness check |
 
 Matches support `season`, `season__league`, `home_team`, `away_team`, `team`
-(either side), `referee`, `status`, `round`, `kickoff_after`, `kickoff_before`,
+(either side), `group_name`, `is_knockout`, `referee`, `status`, `round`, `kickoff_after`, `kickoff_before`,
 and `ordering=kickoff` (or `-kickoff`). Date filters accept ISO 8601 timestamps.
 List APIs have explicit ordering allowlists; undocumented sort fields are ignored.
 
@@ -121,9 +125,13 @@ Every statistics endpoint requires `?season=<uuid>` (400 if missing/malformed,
 | `/api/v1/statistics/standings/` | Played, wins, draws, losses, goals for/against, difference, points, rank |
 | `/api/v1/statistics/players/` | Appearances, goals, assists, yellow/red cards; ordered by goals then assists |
 | `/api/v1/statistics/referees/` | Matches officiated and player cards recorded in those matches |
+| `/api/v1/statistics/source-players/` | Paginated source-reported player aggregates with provenance; separate from match-derived totals |
 | `/api/v1/statistics/summary/` | Finished matches, home/away wins, draws, total goals, goals per match |
 
-Only **finished** matches count. Teams appear once they have a fixture in the
+Only **finished** matches count. Standings exclude knockout fixtures, keep
+`group_name` tables separate, and restart rank for each group. Source-reported
+player aggregates are preserved separately: unavailable assists remain null, and
+no per-match appearances/goals are invented from aggregate totals. Teams appear once they have a fixture in the
 season, including unplayed fixtures. Standings award 3 points per win and 1 per
 draw; ties sort by goal difference, goals scored, name, UUID. There are no points
 deductions, head-to-head rules, penalty shootouts or league-specific tiebreakers.
@@ -142,7 +150,7 @@ for these locking guarantees.
 
 ## Security and production operations
 
-- Set `DEBUG=False`, a random secret of at least 50 characters, exact ALLOWED_HOSTS,
+- Set `DJANGO_DEBUG=False`, a random secret of at least 50 characters, exact ALLOWED_HOSTS,
   PostgreSQL DATABASE_URL, HTTPS CORS/CSRF origins, and a private shared REDIS_URL.
   Use database TLS (`?sslmode=require`) when connecting over an untrusted network.
 - HTTPS redirect, secure session/CSRF cookies, CSRF checks, Argon2 passwords,
@@ -199,3 +207,43 @@ After dependency changes, regenerate the production export:
 ```sh
 uv export --no-dev --no-hashes --format requirements-txt --output-file requirements.txt
 ```
+
+
+## Original internet data
+
+The frontend references **futsal**, specifically TALABALAR LIGASI 2025,
+AFC Women's Futsal Asian Cup China 2025, and CAFA Women's Futsal Championship 2025.
+See [SOURCES.md](SOURCES.md) for the primary URLs, retrieval limitations, source
+coverage and refresh commands. This repository includes a factual historical
+snapshot: three tournaments, nine teams and thirteen verified results. CAFA has
+all ten published results; Talabalar has three TATU fixtures; AFC has metadata
+only because the accessible archive did not contain verified final scores.
+These are real archived records, not demo-generated teams or invented scores.
+
+```sh
+uv run python manage.py import_futsal_snapshot --dry-run
+uv run python manage.py import_futsal_snapshot
+uv run python manage.py sync_uff --list
+# Explicitly select a federation tournament; do not substitute it for a different league.
+uv run python manage.py sync_uff --tournament <uuid> --dry-run
+uv run python manage.py sync_uff --tournament <uuid>
+```
+
+Imports validate the entire batch, preserve source external IDs, and use stable
+UUIDs so repeated imports do not duplicate data. A transaction rolls back the
+whole batch on errors. Existing manual identities are not merged by display name.
+Local edits are protected; `--force-source` deliberately permits replacement but
+never bypasses result/performance validation or stale-snapshot protection. Missing
+upstream records are not deleted automatically. Run only one scheduled process
+per provider; the database also coordinates competing importers. Network requests
+finish before database write locks are acquired. Imported match rows use the same
+locks as staff edits. SQLite is local-only; PostgreSQL provides the concurrency
+guarantees. After a dry run, repeat without `--dry-run` to commit the import.
+
+The HTTP client uses a fixed HTTPS host, verified TLS, no redirects, connection/read
+timeouts, bounded connection retries and a 5 MiB response limit. Remote URLs are
+not accepted from API clients or pagination links. There are no HTTP import actions;
+only the operator's management commands can contact the provider. Provider outages,
+invalid schemas and security-gateway pages fail without changing stored results.
+Schedule sync commands externally if periodic updates are needed; no background
+scheduler was installed or enabled without an explicit request.

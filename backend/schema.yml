@@ -42,6 +42,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -93,6 +94,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -241,6 +243,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -263,6 +266,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -277,6 +281,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -320,6 +325,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -371,6 +377,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -566,6 +573,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -617,6 +625,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -746,6 +755,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -797,6 +807,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -946,6 +957,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -997,6 +1009,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -1135,6 +1148,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -1186,6 +1200,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -1315,6 +1330,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -1366,6 +1382,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -1500,6 +1517,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -1551,6 +1569,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -1648,8 +1667,20 @@ paths:
           description: No response body
   /api/v1/statistics/players/:
     get:
-      operationId: v1_statistics_players_retrieve
+      operationId: v1_statistics_players_list
       parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
       - in: query
         name: season
         schema:
@@ -1660,17 +1691,30 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PlayerStats'
+                $ref: '#/components/schemas/PaginatedPlayerStatsList'
           description: ''
   /api/v1/statistics/referees/:
     get:
-      operationId: v1_statistics_referees_retrieve
+      operationId: v1_statistics_referees_list
       parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
       - in: query
         name: season
         schema:
@@ -1681,38 +1725,26 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RefereeStats'
+                $ref: '#/components/schemas/PaginatedRefereeStatsList'
           description: ''
   /api/v1/statistics/source-players/:
     get:
       operationId: v1_statistics_source_players_retrieve
       parameters:
       - in: query
-        name: season
+        name: page
         schema:
-          type: string
-        description: Season UUID
-        required: true
-      tags:
-      - v1
-      security:
-      - cookieAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReportedPlayer'
-          description: ''
-  /api/v1/statistics/standings/:
-    get:
-      operationId: v1_statistics_standings_retrieve
-      parameters:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
       - in: query
         name: season
         schema:
@@ -1723,12 +1755,47 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Standing'
+                $ref: '#/components/schemas/SourcePlayerPage'
+          description: ''
+  /api/v1/statistics/standings/:
+    get:
+      operationId: v1_statistics_standings_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: season
+        schema:
+          type: string
+        description: Season UUID
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStandingList'
           description: ''
   /api/v1/statistics/summary/:
     get:
@@ -1744,6 +1811,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -1785,6 +1853,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -1836,6 +1905,7 @@ paths:
       - v1
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -2286,6 +2356,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Player'
+    PaginatedPlayerStatsList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlayerStats'
     PaginatedRefereeList:
       type: object
       required:
@@ -2309,6 +2402,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Referee'
+    PaginatedRefereeStatsList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RefereeStats'
     PaginatedSeasonList:
       type: object
       required:
@@ -2355,6 +2471,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SourceDataset'
+    PaginatedStandingList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Standing'
     PaginatedTeamList:
       type: object
       required:
@@ -2996,6 +3135,42 @@ components:
       - reported_player_statistics
       - season
       - source_external_id
+      - source_retrieved_at
+      - source_url
+    SourcePlayerPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportedPlayer'
+        provider:
+          type: string
+        source_url:
+          type: string
+          format: uri
+        source_retrieved_at:
+          type: string
+          format: date-time
+        description:
+          type: string
+      required:
+      - count
+      - description
+      - next
+      - previous
+      - provider
+      - results
       - source_retrieved_at
       - source_url
     Standing:

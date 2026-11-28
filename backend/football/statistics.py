@@ -78,7 +78,7 @@ class SeasonStatistics(GenericAPIView):
 class StandingsView(SeasonStatistics):
     serializer_class = StandingSerializer
 
-    @extend_schema(parameters=[season_parameter])
+    @extend_schema(parameters=[season_parameter], responses=StandingSerializer(many=True))
     def get(self, request):
         season = self.get_season()
         matches = Match.objects.filter(season=season, is_knockout=False).order_by()
@@ -143,7 +143,7 @@ class StandingsView(SeasonStatistics):
 class PlayerStatsView(SeasonStatistics):
     serializer_class = PlayerStatsSerializer
 
-    @extend_schema(parameters=[season_parameter])
+    @extend_schema(parameters=[season_parameter], responses=PlayerStatsSerializer(many=True))
     def get(self, request):
         rows = (
             Performance.objects.filter(
@@ -185,7 +185,7 @@ class SummaryView(SeasonStatistics):
 class RefereeStatsView(SeasonStatistics):
     serializer_class = RefereeStatsSerializer
 
-    @extend_schema(parameters=[season_parameter])
+    @extend_schema(parameters=[season_parameter], responses=RefereeStatsSerializer(many=True))
     def get(self, request):
         rows = (
             Match.objects.filter(
@@ -204,10 +204,28 @@ class RefereeStatsView(SeasonStatistics):
         return self.paginated(rows)
 
 
+class SourcePlayerPageSerializer(serializers.Serializer):
+    count = serializers.IntegerField()
+    next = serializers.URLField(allow_null=True)
+    previous = serializers.URLField(allow_null=True)
+    results = ReportedPlayer(many=True)
+    provider = serializers.CharField()
+    source_url = serializers.URLField()
+    source_retrieved_at = serializers.DateTimeField()
+    description = serializers.CharField()
+
+
 class SourcePlayerStatsView(SeasonStatistics):
     serializer_class = ReportedPlayer
 
-    @extend_schema(parameters=[season_parameter])
+    @extend_schema(
+        parameters=[
+            season_parameter,
+            OpenApiParameter("page", int),
+            OpenApiParameter("page_size", int),
+        ],
+        responses=SourcePlayerPageSerializer,
+    )
     def get(self, request):
         dataset = get_object_or_404(SourceDataset, season=self.get_season())
         response = self.paginated(dataset.reported_player_statistics)
