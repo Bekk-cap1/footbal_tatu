@@ -1,0 +1,97 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
+from rest_framework import serializers
+
+from .models import Coach, League, Match, News, Performance, Player, Referee, Season, Team
+
+
+class ValidatedSerializer(serializers.ModelSerializer):
+    def validate(self, attrs):
+        instance = self.Meta.model()
+        if self.instance:
+            # Do not mutate the live instance until validation succeeds.
+            for field in self.Meta.model._meta.concrete_fields:
+                setattr(instance, field.attname, getattr(self.instance, field.attname))
+        if self.instance:
+            instance._state.adding = False
+            instance._state.db = self.instance._state.db
+        for key, value in attrs.items():
+            setattr(instance, key, value)
+        try:
+            instance.full_clean()
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.message_dict) from exc
+        return attrs
+
+
+class LeagueSerializer(ValidatedSerializer):
+    class Meta:
+        model = League
+        fields = ["id", "name", "icon_url"]
+
+
+class SeasonSerializer(ValidatedSerializer):
+    class Meta:
+        model = Season
+        fields = ["id", "league", "name", "starts_on", "ends_on"]
+
+
+class TeamSerializer(ValidatedSerializer):
+    class Meta:
+        model = Team
+        fields = ["id", "name", "icon_url", "city"]
+
+
+class PlayerSerializer(ValidatedSerializer):
+    class Meta:
+        model = Player
+        fields = ["id", "name", "team", "number", "position"]
+
+
+class CoachSerializer(ValidatedSerializer):
+    class Meta:
+        model = Coach
+        fields = ["id", "name", "team"]
+
+
+class RefereeSerializer(ValidatedSerializer):
+    class Meta:
+        model = Referee
+        fields = ["id", "name"]
+
+
+class MatchSerializer(ValidatedSerializer):
+    home_team_detail = TeamSerializer(source="home_team", read_only=True)
+    away_team_detail = TeamSerializer(source="away_team", read_only=True)
+
+    class Meta:
+        model = Match
+        fields = [
+            "id",
+            "season",
+            "home_team",
+            "away_team",
+            "home_team_detail",
+            "away_team_detail",
+            "referee",
+            "kickoff",
+            "venue",
+            "round",
+            "status",
+            "home_score",
+            "away_score",
+            "updated_at",
+        ]
+        read_only_fields = ["updated_at"]
+
+
+class PerformanceSerializer(ValidatedSerializer):
+    class Meta:
+        model = Performance
+        fields = ["id", "match", "player", "team", "goals", "assists", "yellow_cards", "red_cards"]
+
+
+class NewsSerializer(ValidatedSerializer):
+    class Meta:
+        model = News
+        fields = ["id", "title", "body", "photo", "published", "updated_at"]
+        read_only_fields = ["updated_at"]
