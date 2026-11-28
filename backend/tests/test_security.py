@@ -49,3 +49,27 @@ def test_rate_limit():
 def test_malformed_performance_body(staff):
     assert staff.post("/api/v1/performances/", [], format="json").status_code == 400
     assert staff.post("/api/v1/performances/", {"match": "bad"}, format="json").status_code == 400
+
+
+def test_session_login_redirect_and_csrf_write():
+    client = APIClient(enforce_csrf_checks=True)
+    get_user_model().objects.create_user(
+        "session-editor", password="Strong-test-password-782", is_staff=True
+    )
+    assert client.get("/api-auth/login/").status_code == 200
+    response = client.post(
+        "/api-auth/login/",
+        {
+            "username": "session-editor",
+            "password": "Strong-test-password-782",
+            "csrfmiddlewaretoken": client.cookies["csrftoken"].value,
+        },
+    )
+    assert response.status_code == 302
+    assert response["Location"] == "/api/docs/"
+    response = client.post(
+        "/api/v1/teams/",
+        {"name": "Session team"},
+        HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value,
+    )
+    assert response.status_code == 201

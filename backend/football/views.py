@@ -3,6 +3,7 @@ from contextlib import contextmanager
 
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
+from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers, status, viewsets
 from rest_framework.exceptions import ValidationError
@@ -48,7 +49,7 @@ class SafeViewSet(viewsets.ModelViewSet):
     def lock_domain(self):
         if self.action in ["update", "partial_update", "destroy"]:
             obj = self.get_object()
-            self.queryset.model.objects.select_for_update().get(pk=obj.pk)
+            get_object_or_404(self.queryset.model.objects.select_for_update(), pk=obj.pk)
 
 
 class LeagueViewSet(SafeViewSet):
