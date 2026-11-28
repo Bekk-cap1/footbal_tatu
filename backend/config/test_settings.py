@@ -15,3 +15,8 @@ STORAGES = {
 MIDDLEWARE = [item for item in MIDDLEWARE if "whitenoise" not in item]  # noqa: F405
 
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+
+CELERY_BROKER_URL = os.environ.get("TEST_CELERY_BROKER_URL", "memory://")
+CELERY_RESULT_BACKEND = os.environ.get("TEST_CELERY_RESULT_BACKEND", "cache+memory://")
+CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
+WEBSOCKET_ALLOWED_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:8000"]

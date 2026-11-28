@@ -1,0 +1,93 @@
+name: Backend CI
+
+on:
+  push:
+    paths: ['backend/**', '.github/workflows/backend-*.yml']
+  pull_request:
+    paths: ['backend/**', '.github/workflows/backend-*.yml']
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: tatu_ci
+          POSTGRES_USER: tatu_ci
+          POSTGRES_PASSWORD: isolated-ci-password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd 'pg_isready -U tatu_ci -d tatu_ci'
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:8-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd 'redis-cli ping'
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DJANGO_SETTINGS_MODULE: config.test_settings
+      TEST_DATABASE_URL: postgres://tatu_ci:isolated-ci-password@127.0.0.1:5432/tatu_ci
+      TEST_REDIS_URL: redis://127.0.0.1:6379/15
+      TEST_CELERY_BROKER_URL: redis://127.0.0.1:6379/14
+      TEST_CELERY_RESULT_BACKEND: redis://127.0.0.1:6379/13
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: '0.11.32'
+          python-version: '3.14'
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run python manage.py check
+      - run: uv run python manage.py makemigrations --check --dry-run
+      - run: uv run python manage.py migrate --noinput
+      - run: uv run pytest --cov=football --cov-report=xml --cov-report=term-missing
+      - run: uv run python manage.py spectacular --validate --fail-on-warn --file schema.generated.yml
+      - run: diff -u schema.yml schema.generated.yml
+      - run: uv run pip-audit --progress-spinner off
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: backend-coverage
+          path: backend/coverage.xml
+          if-no-files-found: ignore
+
+  image:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: ./backend
+          push: false
+          load: true
+          tags: tatu-backend:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Check runtime dependencies
+        run: docker run --rm --entrypoint python tatu-backend:ci -c 'import celery, channels, channels_redis, uvicorn_worker'

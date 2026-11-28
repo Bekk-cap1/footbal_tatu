@@ -20,6 +20,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # Third-party apps
     "rest_framework",
+    "channels",
     "django_filters",
     "corsheaders",
     "drf_spectacular",
@@ -56,7 +57,9 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 DATABASES = {"default": env.db("DATABASE_URL", default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}")}
-DATABASES["default"]["CONN_MAX_AGE"] = env.int("DB_CONN_MAX_AGE", default=60)
+DATABASES["default"]["CONN_MAX_AGE"] = (
+    0  # ASGI: close connections between requests; use external pooling in production.
+)
 DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
 if not DEBUG and DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
     raise ImproperlyConfigured("Production requires a PostgreSQL DATABASE_URL.")
@@ -149,3 +152,55 @@ if env.bool("TRUST_X_FORWARDED_PROTO", default=False):
 
 LOGIN_REDIRECT_URL = "/api/docs/"
 LOGOUT_REDIRECT_URL = "/api/docs/"
+
+
+CELERY_BROKER_URL = env.str("CELERY_BROKER_URL", default="redis://127.0.0.1:6379/1")
+CELERY_RESULT_BACKEND = env.str("CELERY_RESULT_BACKEND", default="redis://127.0.0.1:6379/2")
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_RESULT_EXPIRES = 3600
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_ENABLE_UTC = True
+CELERY_TASK_ACKS_LATE = True
+CELERY_TASK_REJECT_ON_WORKER_LOST = True
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_TASK_SOFT_TIME_LIMIT = 90
+CELERY_TASK_TIME_LIMIT = 120
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+CELERY_BROKER_TRANSPORT_OPTIONS = {
+    "visibility_timeout": 300,
+    "socket_connect_timeout": 2,
+    "socket_timeout": 5,
+    "global_keyprefix": "tatu:",
+}
+CELERY_RESULT_BACKEND_TRANSPORT_OPTIONS = {"global_keyprefix": "tatu:"}
+CELERY_TASK_ROUTES = {
+    "football.tasks.sync_tournament": {"queue": "imports"},
+    "football.tasks.sync_configured_tournaments": {"queue": "imports"},
+    "football.tasks.publish_match_events": {"queue": "events"},
+    "football.tasks.prune_match_events": {"queue": "events"},
+}
+UFF_SYNC_TOURNAMENTS = env.list("UFF_SYNC_TOURNAMENTS", default=[])
+CELERY_BEAT_SCHEDULE = {
+    "publish-match-events": {"task": "football.tasks.publish_match_events", "schedule": 5.0},
+    "sync-selected-tournaments": {
+        "task": "football.tasks.sync_configured_tournaments",
+        "schedule": 21600.0,
+    },
+    "prune-published-events": {"task": "football.tasks.prune_match_events", "schedule": 86400.0},
+}
+CHANNEL_REDIS_URL = env.str("CHANNEL_REDIS_URL", default="redis://127.0.0.1:6379/3")
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [CHANNEL_REDIS_URL],
+            "prefix": "tatu",
+            "capacity": 100,
+            "expiry": 60,
+            "group_expiry": 86400,
+        },
+    }
+}
+WEBSOCKET_ALLOWED_ORIGINS = env.list("WEBSOCKET_ALLOWED_ORIGINS", default=[])

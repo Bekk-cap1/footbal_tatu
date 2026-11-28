@@ -1,0 +1,25 @@
+# Isolated disposable services for integration tests; never points at application data.
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: tatu_test
+      POSTGRES_PASSWORD: isolated-test-password
+      POSTGRES_DB: tatu_test
+    ports: ['127.0.0.1:55440:5432']
+    tmpfs: ['/var/lib/postgresql']
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U tatu_test -d tatu_test']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:8-alpine
+    command: [redis-server, --save, '', --appendonly, 'no']
+    ports: ['127.0.0.1:56379:6379']
+    tmpfs: ['/data']
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 3s
+      retries: 20

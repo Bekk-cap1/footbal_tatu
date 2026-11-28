@@ -229,3 +229,24 @@ class SourceDataset(Record):
 
 class ImportState(models.Model):
     provider = models.CharField(max_length=40, primary_key=True)
+
+
+class MatchEvent(models.Model):
+    """Durable, at-least-once notification hints. REST remains authoritative."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    season_id = models.UUIDField()
+    match_id = models.UUIDField(null=True)
+    operation = models.CharField(max_length=40)
+    created_at = models.DateTimeField(auto_now_add=True)
+    published_at = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        indexes = [
+            models.Index(
+                fields=["created_at", "id"],
+                condition=Q(published_at__isnull=True),
+                name="match_event_pending_idx",
+            )
+        ]
