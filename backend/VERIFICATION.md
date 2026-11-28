@@ -1,64 +1,65 @@
-# Verification ? 2026-11-29
-
-Only backend files were changed. Existing root .gitignore and users/models.py
-working changes were left unstaged and preserved.
+# Verification - 2026-11-29
 
 ## Completed
 
-- PostgreSQL 18, Python 3.14: 53 tests passed, including genuine concurrent writes
-  on separate database connections; football app statement coverage 96%.
-- SQLite fast suite: concurrency case is intentionally skipped; other cases pass.
-- Real local HTTP server backed by disposable PostgreSQL: session login, rotated
-  CSRF token, staff writes, league/season/team/player creation, finished match,
-  performance entry, standings and summary all verified.
-- Ruff lint and formatting passed; Django system checks passed.
-- Original-data ingestion verified: snapshot import/dry run/re-import; source
-  score validation; full rollback; local-edit preservation and concurrent
-  editor/import locking on PostgreSQL. Network tests use recorded public JSON
-  and mocked HTTP failures, redirects and response-size limits.
-- Live verified-HTTPS federation listing and selected tournament dry run fetched
-  twelve teams and 63 matches. No current Oliy Liga data was applied locally.
-- A new ignored local SQLite database was initialized with the historical frontend
-  competition snapshot: three seasons, nine teams, thirteen verified results.
-- OpenAPI pagination/authentication contracts tested against actual behavior.
-- No model/migration drift. Full migration chain applied to a disposable database.
-- OpenAPI generated with validation and fail-on-warning enabled.
-- Dependency audit reports no known vulnerabilities after upgrading DRF from
-  vulnerable 3.18.1 to locked 3.18.3. This is a point-in-time audit, not a guarantee.
-- Production settings check completed; only security.W004 (HSTS disabled) remains.
-  HSTS is deliberately opt-in pending confirmed HTTPS/domain configuration.
-- Production static asset collection and compression completed successfully.
-- uv lock consistency and Docker Compose configuration validated.
+- 78 tests passed on PostgreSQL 18, Python 3.14 and real Redis 8. The football app
+  has 96% statement coverage. Row-lock tests use separate database connections.
+- Async Channels tests cover origin restrictions, unknown seasons, read-only
+  messages, subscription isolation and delivery. Async HTTP liveness is verified.
+- A real native Beat scheduler queued a task into Redis; a Celery worker drained
+  the database outbox and published its event through a Redis Channels layer.
+- A Linux Docker image was built successfully. A separate full container smoke
+  test ran Gunicorn ASGI, a prefork Celery worker and Beat against disposable
+  PostgreSQL/Redis. Staff session login, CSRF-protected score update, durable
+  outbox insertion, scheduled publication and a live network WebSocket event
+  succeeded end-to-end. The REST score reflected the update afterward.
+- Root GitHub Backend CI passed at commit 924d30f: checks, PostgreSQL/Redis tests,
+  OpenAPI comparison, dependency audit and Linux image build succeeded.
+  Run: https://github.com/Bekk-cap1/footbal_tatu/actions/runs/46189620102
+- Ruff lint/format, Django system checks, fresh migrations and migration drift
+  checks passed. OpenAPI validates with fail-on-warning and matches both SQLite
+  and PostgreSQL (portable small-integer limits are explicit).
+- Dependency audit reports no known vulnerabilities at verification time.
+- Concurrent index migration applies and reverses on PostgreSQL; SQLite uses
+  standard development DDL. Query profiling used only synthetic disposable data.
+- Match validation queries dropped 5 -> 2. Unchanged historical import queries
+  dropped 326 -> 76, and false match notifications dropped 13 -> 0. Calendar and
+  standings index plans are documented in QUERY_OPTIMIZATION.md.
+- Source imports verify batch rollback, deterministic identity, repeatability,
+  local editorial protection, explicit overrides and concurrent editor/sync locks.
+- The local development SQLite database contains the verified historical source
+  snapshot. No pre-existing customer or production database was used for tests.
 
-## Delivery limits
+## Operational boundaries
 
-- Docker engine was unavailable, so container build/runtime were not verified.
-- Redis-backed counters were configured but not integration-tested against a Redis
-  server; rate-limit behavior was tested with Django's isolated local-memory cache.
-- No production deployment or production database changes were performed.
-- The frontend still calls its existing external API; wiring it to this backend
-  and removing random fallback statistics require a separately authorized frontend task.
-- Automated tests used isolated SQLite/test PostgreSQL databases. Earlier HTTP
-  smoke data used a dedicated temporary PostgreSQL instance. The new local
-  development SQLite database was populated separately with sourced historical
-  records. No pre-existing application or production database was changed.
-
-## Documentation sources consulted
-
-- [DRF permissions](https://www.django-rest-framework.org/api-guide/permissions/)
-- [Django aggregation](https://docs.djangoproject.com/en/6.0/topics/db/aggregation/)
-- [Django deployment checklist](https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/)
-- [Axes installation](https://django-axes.readthedocs.io/en/latest/2_installation.html)
-- [Django Redis cache](https://docs.djangoproject.com/en/6.0/topics/cache/#redis)
-
+- Root CI/CD workflows are configured. The manual release workflow publishes a
+  verified GHCR image; it has not been dispatched. No production deployment,
+  production migration or service restart was performed.
+- HSTS remains opt-in. Production `check --deploy` reports security.W004 while
+  it is disabled; enable only after HTTPS and domain scope have been verified.
+- HTTP result mutations and imports intentionally keep synchronous atomic ORM
+  transactions under ASGI. WebSocket consumers and liveness are asynchronous.
+- Native Celery Beat is used because maintained django-celery-beat releases do
+  not support this project's Django 6.1. Run one scheduler per environment.
+- The earlier Docker-engine blocker was resolved for this task; image and runtime
+  checks above were actually executed. Containers/services used for verification
+  were dedicated disposable instances, not a production stack.
+- Two Windows-only Daphne dependency deprecation notices occur in local socket
+  tests on Python 3.14. They do not occur in the production Linux runtime, which
+  uses Uvicorn and does not install Daphne. CI runs the socket tests on Linux.
+- User edits to the root .gitignore and the user-model working copy were preserved.
+  The committed user-model stub received only its unused-import lint cleanup so
+  clean GitHub checkouts pass CI; the user's local comment removal is unstaged.
 
 ## Original source limitations
 
-The retired frontend API no longer resolved, and direct historical website
-requests hit a security gateway. Publicly indexed primary tournament pages were
-used for the checked-in historical snapshot; this is not live freshness.
-CAFA match results are complete (10), Talabalar TATU results are partial (3), and
-AFC has metadata only. Missing player events and results were not fabricated.
-See SOURCES.md and the read-only data-sources API for coverage and provenance.
-The current federation API lists a different competition and is only imported
-when explicitly selected by the operator. No frontend URLs were rewritten.
+The retired frontend API did not resolve, and direct historical website requests
+hit a security gateway. Publicly indexed primary tournament pages supplied the
+checked-in historical snapshot; it is not a live historical feed. CAFA results
+are complete (10), Talabalar TATU results partial (3), and AFC has metadata only.
+Missing player events and final scores were not fabricated. Current federation
+sync only runs for explicitly selected tournament UUIDs, with an empty default
+allowlist. No frontend code or hardcoded frontend source URL was changed.
+
+See SOURCES.md, OPERATIONS.md, QUERY_OPTIMIZATION.md and ../CI_CD.md for source
+coverage, environment setup, schedules, WebSocket semantics and delivery workflow.

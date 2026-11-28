@@ -14,7 +14,8 @@ must switch its API base URL and adopt the documented response format.
 
 Python 3.14, Django, Django REST Framework, PostgreSQL/psycopg, django-filter,
 drf-spectacular, django-environ, django-cors-headers, django-axes, Argon2,
-WhiteNoise, Gunicorn, Redis, httpx, uv, Ruff, pytest, pytest-django, coverage and pip-audit.
+WhiteNoise, Gunicorn/Uvicorn ASGI, Celery, native Celery Beat, Redis, Channels,
+channels-redis, httpx, uv, Ruff, pytest, pytest-django, pytest-asyncio, coverage and pip-audit.
 `uv.lock` is authoritative; `requirements.txt` is a generated production export.
 SQLite is supported for local development only. Production requires PostgreSQL.
 
@@ -26,7 +27,7 @@ uv sync --locked
 uv run python manage.py migrate
 uv run python manage.py import_futsal_snapshot
 uv run python manage.py createsuperuser
-uv run python manage.py runserver
+uv run uvicorn config.asgi:application --reload --host 127.0.0.1 --port 8000
 ```
 
 Generate a real secret with `uv run python -c "import secrets; print(secrets.token_urlsafe(64))"`
@@ -42,7 +43,7 @@ docker compose up -d db redis
 docker compose build api
 docker compose run --rm api python manage.py migrate
 docker compose run --rm api python manage.py createsuperuser
-docker compose up -d api
+docker compose up -d api worker beat
 ```
 
 Database and Redis have no published ports. API binds to localhost port 8000.
@@ -198,9 +199,9 @@ For PostgreSQL verification, use a dedicated disposable instance with a role
 allowed to create test databases, then set TEST_DATABASE_URL to its postgres URL
 (PowerShell: `$env:TEST_DATABASE_URL = 'postgres://...'`). pytest creates/drops a
 separate `test_` database. The concurrency test deliberately skips SQLite because
-it cannot verify PostgreSQL row locks. Run the same command set in CI with a
-PostgreSQL service. No repository-level CI files were changed, respecting the
-backend-only scope.
+it cannot verify PostgreSQL row locks. Root-level GitHub workflows now live in
+`../.github/workflows/`, as explicitly requested. See [CI_CD.md](../CI_CD.md) for
+CI tests, image builds and the manually dispatched GHCR image release.
 
 After dependency changes, regenerate the production export:
 
@@ -245,5 +246,27 @@ timeouts, bounded connection retries and a 5 MiB response limit. Remote URLs are
 not accepted from API clients or pagination links. There are no HTTP import actions;
 only the operator's management commands can contact the provider. Provider outages,
 invalid schemas and security-gateway pages fail without changing stored results.
-Schedule sync commands externally if periodic updates are needed; no background
-scheduler was installed or enabled without an explicit request.
+Celery Beat dispatches configured tournament refreshes every six hours. The
+`UFF_SYNC_TOURNAMENTS` allowlist defaults to empty; no unrelated competition is
+selected automatically. See [OPERATIONS.md](OPERATIONS.md) for worker and Beat setup.
+
+
+## Async runtime and query optimization
+
+Use ASGI to serve HTTP and WebSockets. Atomic DRF mutations and imports retain
+synchronous ORM transactions; Channels and the `/health/live/` route are async.
+Database persistent connections are disabled under ASGI; use an external pool
+when production connection volume requires it. The Docker image starts Gunicorn
+with the maintained Uvicorn worker and bounds WebSocket frames to 16 KiB.
+
+Read-only live subscriptions use `/ws/seasons/<season-uuid>/matches/`, an explicit
+origin allowlist, and public invalidation hints. Result/performance changes create
+a durable outbox row inside the database transaction. Beat and the worker publish
+these through Redis/Channels; clients refetch REST data and deduplicate event IDs.
+See [OPERATIONS.md](OPERATIONS.md) for the protocol, queues, retries and retention.
+
+[QUERY_OPTIMIZATION.md](QUERY_OPTIMIZATION.md) records query-count reductions and
+PostgreSQL EXPLAIN observations. Calendar pages select a bounded ID window before
+loading team details; standings use group-specific covering indexes. Stable UUID
+tiebreakers preserve page consistency. Unchanged imports refresh provenance
+without saving unchanged results or generating duplicate notifications.

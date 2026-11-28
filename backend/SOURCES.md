@@ -26,9 +26,9 @@ retrieval date; a retrieval timestamp does not certify live source freshness.
 
 Examples independently visible on the primary match pages:
 
-- https://futsal.uz/match/4637121 ? TATU 7-4 TIU, 12 March 2025.
-- https://futsal.uz/match/4637130 ? O'TA 0-3 TATU, 15 March 2025, technical result.
-- https://futsal.uz/match/4629677 ? Tajikistan W 1-10 Iran W, 16 February 2025.
+- https://futsal.uz/match/4637121 - TATU 7-4 TIU, 12 March 2025.
+- https://futsal.uz/match/4637130 - O'TA 0-3 TATU, 15 March 2025, technical result.
+- https://futsal.uz/match/4629677 - Tajikistan W 1-10 Iran W, 16 February 2025.
 
 The archived CAFA player-statistics page has an empty player list:
 https://futsal.uz/tournament/1049397/stats . Empty local performance statistics are
@@ -88,8 +88,9 @@ an applied live import. `games` retains the publisher's aggregate field meaning;
 missing assists remain null. The normalizer does not distribute these totals
 across individual matches or invent shirt numbers or lineups.
 
-For an intentional refresh, rerun the selected command. No automatic scheduler
-is active. Imports are transactional, repeatable and protect local editorial
+For an intentional refresh, rerun the selected command. Celery Beat now runs
+when the Beat service is started. External refreshes only run for UUIDs explicitly
+listed in `UFF_SYNC_TOURNAMENTS`; the default list is empty. Imports are transactional, repeatable and protect local editorial
 changes. `--force-source` is an explicit override for those edits, not for domain
 constraints or a newer source snapshot. Missing upstream entries are retained;
 removal/reconciliation requires an operator decision. The source endpoint is

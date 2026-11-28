@@ -6,6 +6,7 @@ from celery import shared_task
 from django.conf import settings
 from django.db import OperationalError, transaction
 from django.utils import timezone
+from kombu.exceptions import OperationalError as BrokerOperationalError
 from redis import Redis
 from redis.exceptions import RedisError
 
@@ -42,7 +43,12 @@ def sync_tournament(self, tournament_id):
             lock.release()
 
 
-@shared_task
+@shared_task(
+    autoretry_for=(RedisError, BrokerOperationalError),
+    retry_backoff=10,
+    retry_jitter=True,
+    max_retries=3,
+)
 def sync_configured_tournaments():
     # Empty configuration intentionally imports no unrelated competition.
     identifiers = sorted({str(UUID(str(value))) for value in settings.UFF_SYNC_TOURNAMENTS})
