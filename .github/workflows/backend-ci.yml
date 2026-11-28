@@ -31,13 +31,13 @@ jobs:
           POSTGRES_PASSWORD: isolated-ci-password
         ports: ['5432:5432']
         options: >-
-          --health-cmd 'pg_isready -U tatu_ci -d tatu_ci'
+          --health-cmd "pg_isready -U tatu_ci -d tatu_ci"
           --health-interval 5s --health-timeout 5s --health-retries 10
       redis:
         image: redis:8-alpine
         ports: ['6379:6379']
         options: >-
-          --health-cmd 'redis-cli ping'
+          --health-cmd "redis-cli ping"
           --health-interval 5s --health-timeout 3s --health-retries 10
     env:
       DJANGO_SETTINGS_MODULE: config.test_settings

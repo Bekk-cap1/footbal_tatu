@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import models
 from rest_framework import serializers
 
 from .models import (
@@ -16,6 +17,13 @@ from .models import (
 
 
 class ProvenanceSerializer(serializers.ModelSerializer):
+    def build_standard_field(self, field_name, model_field):
+        field_class, kwargs = super().build_standard_field(field_name, model_field)
+        if isinstance(model_field, models.PositiveSmallIntegerField):
+            # Keep the API contract identical on SQLite and production PostgreSQL.
+            kwargs.update(min_value=0, max_value=32767)
+        return field_class, kwargs
+
     def get_fields(self):
         fields = super().get_fields()
         fields["source_external_id"] = serializers.CharField(read_only=True)

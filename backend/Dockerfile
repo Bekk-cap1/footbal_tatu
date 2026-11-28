@@ -7,7 +7,9 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY . .
 RUN DJANGO_DEBUG=True SECRET_KEY=build-only-placeholder DATABASE_URL=sqlite:///:memory: \
     python manage.py collectstatic --noinput
-RUN useradd --uid 10001 --create-home app
+RUN useradd --uid 10001 --create-home app \
+    && mkdir -p /var/lib/celery \
+    && chown app:app /var/lib/celery
 USER 10001
 EXPOSE 8000
-CMD ["gunicorn", "config.wsgi:application", "--config", "gunicorn.conf.py"]
+CMD ["gunicorn", "config.asgi:application", "--config", "gunicorn.conf.py"]

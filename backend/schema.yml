@@ -2128,23 +2128,20 @@ components:
           type: boolean
         round:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
           nullable: true
         status:
           $ref: '#/components/schemas/StatusEnum'
         home_score:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
           nullable: true
         away_score:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
           nullable: true
         updated_at:
           type: string
@@ -2612,23 +2609,20 @@ components:
           type: boolean
         round:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
           nullable: true
         status:
           $ref: '#/components/schemas/StatusEnum'
         home_score:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
           nullable: true
         away_score:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
           nullable: true
         updated_at:
           type: string
@@ -2700,24 +2694,20 @@ components:
           format: uuid
         goals:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
         assists:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
         yellow_cards:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
         red_cards:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
         source_external_id:
           type: string
           readOnly: true
@@ -2744,9 +2734,8 @@ components:
           format: uuid
         number:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
         position:
           type: string
           maxLength: 30
@@ -2861,24 +2850,20 @@ components:
           format: uuid
         goals:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
         assists:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
         yellow_cards:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
         red_cards:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
         source_external_id:
           type: string
           readOnly: true
@@ -2913,9 +2898,8 @@ components:
           format: uuid
         number:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
         position:
           type: string
           maxLength: 30
