@@ -1,0 +1,112 @@
+{
+  "data": {
+    "uuid": "f8bd6313-42c5-438c-830f-4e987874800f",
+    "name": "Oliy liga 2026",
+    "season": "2026",
+    "start_date": "2026-09-05",
+    "end_date": "2027-06-05",
+    "teams": [
+      {
+        "uuid": "e4c87eec-2428-4a16-9961-3de7c0f63372",
+        "name": "Maksam Chirchiq",
+        "logo": "https://api.uff-uz.com/storage/teams/01M4TEC5EGA315P625PXZE0X0A.PNG"
+      },
+      {
+        "uuid": "98fbb48f-4ccd-420a-aba7-688493da73b7",
+        "name": "Neftchi",
+        "logo": "https://api.uff-uz.com/storage/teams/01M4TEA73PQ9VMSME9H17SYT9G.PNG"
+      },
+      {
+        "uuid": "47b2b547-596f-42b3-8d6d-e889a8da28f7",
+        "name": "SQB",
+        "logo": "https://api.uff-uz.com/storage/teams/01M4TE8FAAWY57AYFRCKVGMWVG.PNG"
+      },
+      {
+        "uuid": "d9f0db66-13bf-45fe-a55d-6010c289c4f0",
+        "name": "Xorazm",
+        "logo": "https://api.uff-uz.com/storage/teams/01M4TED85M739F94YEAV984RG7.PNG"
+      },
+      {
+        "uuid": "6d708655-4f9d-45c5-b736-a5c4a29cff70",
+        "name": "Nurafshon",
+        "logo": "https://api.uff-uz.com/storage/teams/01M4TEHP4SW6E9W0KVCCCRSB7B.PNG"
+      },
+      {
+        "uuid": "cdb10708-25f1-4918-914e-128241b48da7",
+        "name": "Zarafshon",
+        "logo": "https://api.uff-uz.com/storage/teams/01M4TEK4S3YBXVFM3ZAEFZY5ME.PNG"
+      },
+      {
+        "uuid": "0c9cad42-ccf3-4067-90f6-aa6e26a9d05a",
+        "name": "Nasaf",
+        "logo": "https://api.uff-uz.com/storage/teams/01M4TE98PZ7RQF8879SCMEYKXE.PNG"
+      },
+      {
+        "uuid": "d76b792c-92ac-4450-bdb3-fe2df42b427a",
+        "name": "Sayxun",
+        "logo": "https://api.uff-uz.com/storage/teams/01M4TEF2SFZ1CMXA7MBPW7B778.PNG"
+      },
+      {
+        "uuid": "ea2c6986-2f6a-40fe-a0aa-273b4082190f",
+        "name": "Lochin",
+        "logo": "https://api.uff-uz.com/storage/teams/01M4TEE6T61B07QYH9BXH18HPD.PNG"
+      },
+      {
+        "uuid": "a77e048e-11ed-41f6-8ba6-6b5d760da941",
+        "name": "BMB PFC",
+        "logo": "https://api.uff-uz.com/storage/teams/01M4TE4A910CQJ62YJ16AFXKWT.PNG"
+      },
+      {
+        "uuid": "bad00d54-315f-4ae5-81b4-86f6652e7327",
+        "name": "Samarqand",
+        "logo": "https://api.uff-uz.com/storage/teams/01M4TEG1ZPSNEY1MWSF2EEPPW0.PNG"
+      },
+      {
+        "uuid": "0c3e080b-3f10-4b9d-9476-483614e720a8",
+        "name": "Olmaliq",
+        "logo": "https://api.uff-uz.com/storage/teams/01M4TEGWHRMTESD8J9FC7HHYMD.PNG"
+      }
+    ],
+    "past_games": [
+      {
+        "uuid": "5e4d45f5-58a0-4e10-8005-9bdf82006cf1",
+        "home_team_name": "Maksam Chirchiq",
+        "away_team_name": "Neftchi",
+        "hall_id": "\u0421\u0442\u0430\u0434\u0438\u043e\u043d nam 2017",
+        "protocol": null,
+        "starts_at": "2026-09-05 15:00:00",
+        "home_score": 3,
+        "away_score": 2
+      },
+      {
+        "uuid": "2e1e22ad-f92e-41b5-9b53-40a21450972d",
+        "home_team_name": "SQB",
+        "away_team_name": "Xorazm",
+        "hall_id": "\u0421\u0442\u0430\u0434\u0438\u043e\u043d nam 2017",
+        "protocol": null,
+        "starts_at": "2026-09-05 17:00:00",
+        "home_score": 1,
+        "away_score": 4
+      }
+    ],
+    "upcoming_games": [],
+    "stats": {
+      "scorers": [
+        {
+          "uuid": "7530f72e-9781-4e00-a91a-d12e12b9dd0b",
+          "name": "Donierbek Amanbaev",
+          "photo": "https://api.uff-uz.com/storage/players/01M2MW25QBBF4QN8MBB99Z4T9E.jpg",
+          "team": {
+            "uuid": "a77e048e-11ed-41f6-8ba6-6b5d760da941",
+            "name": "BMB PFC",
+            "logo": "https://api.uff-uz.com/placeholder.png"
+          },
+          "goals": 12,
+          "assists": null,
+          "games": 12
+        }
+      ],
+      "assistants": []
+    }
+  }
+}

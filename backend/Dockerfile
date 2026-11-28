@@ -5,7 +5,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PATH="/app/.venv/bin:$PATH"
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY . .
-RUN DEBUG=True SECRET_KEY=build-only-placeholder DATABASE_URL=sqlite:///:memory: \
+RUN DJANGO_DEBUG=True SECRET_KEY=build-only-placeholder DATABASE_URL=sqlite:///:memory: \
     python manage.py collectstatic --noinput
 RUN useradd --uid 10001 --create-home app
 USER 10001

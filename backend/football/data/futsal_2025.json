@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "provider": "futsal.uz",
+  "retrieved_at": "2026-11-28T20:15:16.886413+00:00",
+  "method": "indexed_snapshot",
+  "teams": [
+    {
+      "id": "1444258",
+      "name": "TURKMENISTAN W",
+      "source_url": "https://futsal.uz/tournament/1049397/teams/application?team_id=1444258"
+    },
+    {
+      "id": "1444257",
+      "name": "KYRGYZ REPUBLIC W",
+      "source_url": "https://futsal.uz/tournament/1049397/teams/application?team_id=1444257"
+    },
+    {
+      "id": "1444255",
+      "name": "UZBEKISTAN W",
+      "source_url": "https://futsal.uz/tournament/1049397/teams/application?team_id=1444255"
+    },
+    {
+      "id": "1444256",
+      "name": "I.R IRAN-W",
+      "source_url": "https://futsal.uz/tournament/1049397/teams/application?team_id=1444256"
+    },
+    {
+      "id": "1444259",
+      "name": "TAJIKISTAN W",
+      "source_url": "https://futsal.uz/tournament/1049397/teams/application?team_id=1444259"
+    },
+    {
+      "id": "1250113",
+      "name": "TATU",
+      "source_url": "https://futsal.uz/tournament/1049240/teams/application?team_id=1250113"
+    },
+    {
+      "id": "1355023",
+      "name": "TASHPMI",
+      "source_url": "https://futsal.uz/tournament/1049240/teams/application?team_id=1355023"
+    },
+    {
+      "id": "1355111",
+      "name": "O'TA",
+      "source_url": "https://futsal.uz/tournament/1049240/teams/application?team_id=1355111"
+    },
+    {
+      "id": "1442913",
+      "name": "TIU",
+      "source_url": "https://futsal.uz/tournament/1049240/teams/application?team_id=1442913"
+    }
+  ],
+  "tournaments": [
+    {
+      "id": "1049240",
+      "name": "TALABALAR LIGASI",
+      "season_name": "2025",
+      "starts_on": "2025-02-05",
+      "ends_on": "2025-11-30",
+      "source_url": "https://futsal.uz/tournament/1049240/calendar",
+      "coverage": "partial",
+      "matches": [
+        {
+          "id": "4620416",
+          "source_url": "https://futsal.uz/match/4620416",
+          "home_team": "1250113",
+          "away_team": "1355023",
+          "kickoff": "2025-02-12T11:00:00+05:00",
+          "status": "finished",
+          "home_score": 4,
+          "away_score": 4,
+          "round": 2,
+          "group_name": "A - GURUHI",
+          "venue": "TATU SM",
+          "is_technical": false
+        },
+        {
+          "id": "4637121",
+          "source_url": "https://futsal.uz/match/4637121",
+          "home_team": "1250113",
+          "away_team": "1442913",
+          "kickoff": "2025-03-12T09:00:00+05:00",
+          "status": "finished",
+          "home_score": 7,
+          "away_score": 4,
+          "round": 6,
+          "group_name": "A - GURUHI",
+          "venue": "TATU SM",
+          "is_technical": false
+        },
+        {
+          "id": "4637130",
+          "source_url": "https://futsal.uz/match/4637130",
+          "home_team": "1355111",
+          "away_team": "1250113",
+          "kickoff": "2025-03-15T11:00:00+05:00",
+          "status": "finished",
+          "home_score": 0,
+          "away_score": 3,
+          "round": 7,
+          "group_name": "A - GURUHI",
+          "venue": "TATU SM",
+          "is_technical": true
+        }
+      ],
+      "notes": "Only three verified TATU fixtures are included; these totals are not the final group standings. Indexed historical pages, not a live feed. Displayed kickoff times are interpreted as Asia/Tashkent (UTC+05:00); the pages do not specify their time zone. No player lineups or events were published for these records."
+    },
+    {
+      "id": "1049393",
+      "name": "AFC Women's Futsal Asian Cup China 2025",
+      "season_name": "2025",
+      "starts_on": "2025-05-06",
+      "ends_on": "2025-05-17",
+      "source_url": "https://futsal.uz/tournament/1049393/calendar",
+      "coverage": "metadata",
+      "matches": [],
+      "notes": "Tournament identity and dates only. Indexed calendar still showed unplayed fixtures; final scores were not verified and were not invented. Indexed historical pages, not a live feed. Displayed kickoff times are interpreted as Asia/Tashkent (UTC+05:00); the pages do not specify their time zone. No player lineups or events were published for these records."
+    },
+    {
+      "id": "1049397",
+      "name": "CAFA WOMEN'S FUTSAL CHAMPIONSHIP",
+      "season_name": "2025",
+      "starts_on": "2025-02-09",
+      "ends_on": "2025-02-16",
+      "source_url": "https://futsal.uz/tournament/1049397/calendar",
+      "coverage": "complete",
+      "matches": [
+        {
+          "id": "4629668",
+          "source_url": "https://futsal.uz/match/4629668",
+          "home_team": "1444258",
+          "away_team": "1444257",
+          "kickoff": "2025-02-09T14:00:00+05:00",
+          "status": "finished",
+          "home_score": 1,
+          "away_score": 1,
+          "round": 1,
+          "group_name": "CAFA W-2025",
+          "venue": "DUSHANBE INDOOR HALL"
+        },
+        {
+          "id": "4629669",
+          "source_url": "https://futsal.uz/match/4629669",
+          "home_team": "1444255",
+          "away_team": "1444256",
+          "kickoff": "2025-02-09T17:00:00+05:00",
+          "status": "finished",
+          "home_score": 0,
+          "away_score": 9,
+          "round": 1,
+          "group_name": "CAFA W-2025",
+          "venue": "DUSHANBE INDOOR HALL"
+        },
+        {
+          "id": "4629670",
+          "source_url": "https://futsal.uz/match/4629670",
+          "home_team": "1444258",
+          "away_team": "1444255",
+          "kickoff": "2025-02-10T16:00:00+05:00",
+          "status": "finished",
+          "home_score": 3,
+          "away_score": 6,
+          "round": 2,
+          "group_name": "CAFA W-2025",
+          "venue": "DUSHANBE INDOOR HALL"
+        },
+        {
+          "id": "4629671",
+          "source_url": "https://futsal.uz/match/4629671",
+          "home_team": "1444257",
+          "away_team": "1444259",
+          "kickoff": "2025-02-10T19:00:00+05:00",
+          "status": "finished",
+          "home_score": 3,
+          "away_score": 0,
+          "round": 2,
+          "group_name": "CAFA W-2025",
+          "venue": "DUSHANBE INDOOR HALL"
+        },
+        {
+          "id": "4629672",
+          "source_url": "https://futsal.uz/match/4629672",
+          "home_team": "1444256",
+          "away_team": "1444257",
+          "kickoff": "2025-02-12T16:00:00+05:00",
+          "status": "finished",
+          "home_score": 10,
+          "away_score": 0,
+          "round": 3,
+          "group_name": "CAFA W-2025",
+          "venue": "DUSHANBE INDOOR HALL"
+        },
+        {
+          "id": "4629673",
+          "source_url": "https://futsal.uz/match/4629673",
+          "home_team": "1444259",
+          "away_team": "1444258",
+          "kickoff": "2025-02-12T19:00:00+05:00",
+          "status": "finished",
+          "home_score": 0,
+          "away_score": 1,
+          "round": 3,
+          "group_name": "CAFA W-2025",
+          "venue": "DUSHANBE INDOOR HALL"
+        },
+        {
+          "id": "4629674",
+          "source_url": "https://futsal.uz/match/4629674",
+          "home_team": "1444256",
+          "away_team": "1444258",
+          "kickoff": "2025-02-14T16:00:00+05:00",
+          "status": "finished",
+          "home_score": 5,
+          "away_score": 1,
+          "round": 4,
+          "group_name": "CAFA W-2025",
+          "venue": "DUSHANBE INDOOR HALL"
+        },
+        {
+          "id": "4629675",
+          "source_url": "https://futsal.uz/match/4629675",
+          "home_team": "1444255",
+          "away_team": "1444259",
+          "kickoff": "2025-02-14T19:00:00+05:00",
+          "status": "finished",
+          "home_score": 8,
+          "away_score": 1,
+          "round": 4,
+          "group_name": "CAFA W-2025",
+          "venue": "DUSHANBE INDOOR HALL"
+        },
+        {
+          "id": "4629676",
+          "source_url": "https://futsal.uz/match/4629676",
+          "home_team": "1444257",
+          "away_team": "1444255",
+          "kickoff": "2025-02-16T16:00:00+05:00",
+          "status": "finished",
+          "home_score": 4,
+          "away_score": 4,
+          "round": 5,
+          "group_name": "CAFA W-2025",
+          "venue": "DUSHANBE INDOOR HALL"
+        },
+        {
+          "id": "4629677",
+          "source_url": "https://futsal.uz/match/4629677",
+          "home_team": "1444259",
+          "away_team": "1444256",
+          "kickoff": "2025-02-16T19:00:00+05:00",
+          "status": "finished",
+          "home_score": 1,
+          "away_score": 10,
+          "round": 5,
+          "group_name": "CAFA W-2025",
+          "venue": "DUSHANBE INDOOR HALL"
+        }
+      ],
+      "notes": "All ten published round-robin results across five teams. Completeness applies to match results only, not player statistics. Indexed historical pages, not a live feed. Displayed kickoff times are interpreted as Asia/Tashkent (UTC+05:00); the pages do not specify their time zone. No player lineups or events were published for these records."
+    }
+  ]
+}

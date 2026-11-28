@@ -19,6 +19,11 @@ for prefix, view in [
 ]:
     router.register(prefix, view, basename=prefix)
 urlpatterns = [
+    path(
+        "statistics/source-players/",
+        statistics.SourcePlayerStatsView.as_view(),
+        name="source-player-statistics",
+    ),
     path("statistics/standings/", statistics.StandingsView.as_view(), name="standings"),
     path("statistics/players/", statistics.PlayerStatsView.as_view(), name="player-statistics"),
     path("statistics/summary/", statistics.SummaryView.as_view(), name="summary"),

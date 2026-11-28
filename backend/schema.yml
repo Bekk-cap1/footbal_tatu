@@ -1688,6 +1688,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/RefereeStats'
           description: ''
+  /api/v1/statistics/source-players/:
+    get:
+      operationId: v1_statistics_source_players_retrieve
+      parameters:
+      - in: query
+        name: season
+        schema:
+          type: string
+        description: Season UUID
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportedPlayer'
+          description: ''
   /api/v1/statistics/standings/:
     get:
       operationId: v1_statistics_standings_retrieve
@@ -1925,6 +1946,9 @@ components:
         team:
           type: string
           format: uuid
+        source_external_id:
+          type: string
+          readOnly: true
         source_url:
           type: string
           format: uri
@@ -1936,6 +1960,7 @@ components:
       required:
       - id
       - name
+      - source_external_id
       - source_retrieved_at
       - source_url
       - team
@@ -1973,6 +1998,9 @@ components:
             maxLength: 200
           - type: string
             maxLength: 0
+        source_external_id:
+          type: string
+          readOnly: true
         source_url:
           type: string
           format: uri
@@ -1984,6 +2012,7 @@ components:
       required:
       - id
       - name
+      - source_external_id
       - source_retrieved_at
       - source_url
     Match:
@@ -2051,6 +2080,9 @@ components:
           type: string
           format: date-time
           readOnly: true
+        source_external_id:
+          type: string
+          readOnly: true
         source_url:
           type: string
           format: uri
@@ -2067,6 +2099,7 @@ components:
       - id
       - kickoff
       - season
+      - source_external_id
       - source_retrieved_at
       - source_url
       - updated_at
@@ -2096,6 +2129,9 @@ components:
           type: string
           format: date-time
           readOnly: true
+        source_external_id:
+          type: string
+          readOnly: true
         source_url:
           type: string
           format: uri
@@ -2107,6 +2143,7 @@ components:
       required:
       - body
       - id
+      - source_external_id
       - source_retrieved_at
       - source_url
       - title
@@ -2354,6 +2391,9 @@ components:
         team:
           type: string
           format: uuid
+        source_external_id:
+          type: string
+          readOnly: true
         source_url:
           type: string
           format: uri
@@ -2379,6 +2419,9 @@ components:
             maxLength: 200
           - type: string
             maxLength: 0
+        source_external_id:
+          type: string
+          readOnly: true
         source_url:
           type: string
           format: uri
@@ -2452,6 +2495,9 @@ components:
           type: string
           format: date-time
           readOnly: true
+        source_external_id:
+          type: string
+          readOnly: true
         source_url:
           type: string
           format: uri
@@ -2485,6 +2531,9 @@ components:
         updated_at:
           type: string
           format: date-time
+          readOnly: true
+        source_external_id:
+          type: string
           readOnly: true
         source_url:
           type: string
@@ -2530,6 +2579,9 @@ components:
           maximum: 9223372036854775807
           minimum: 0
           format: int64
+        source_external_id:
+          type: string
+          readOnly: true
         source_url:
           type: string
           format: uri
@@ -2559,6 +2611,9 @@ components:
         position:
           type: string
           maxLength: 30
+        source_external_id:
+          type: string
+          readOnly: true
         source_url:
           type: string
           format: uri
@@ -2577,6 +2632,9 @@ components:
         name:
           type: string
           maxLength: 150
+        source_external_id:
+          type: string
+          readOnly: true
         source_url:
           type: string
           format: uri
@@ -2604,6 +2662,9 @@ components:
         ends_on:
           type: string
           format: date
+        source_external_id:
+          type: string
+          readOnly: true
         source_url:
           type: string
           format: uri
@@ -2632,6 +2693,9 @@ components:
         city:
           type: string
           maxLength: 100
+        source_external_id:
+          type: string
+          readOnly: true
         source_url:
           type: string
           format: uri
@@ -2676,6 +2740,9 @@ components:
           maximum: 9223372036854775807
           minimum: 0
           format: int64
+        source_external_id:
+          type: string
+          readOnly: true
         source_url:
           type: string
           format: uri
@@ -2688,6 +2755,7 @@ components:
       - id
       - match
       - player
+      - source_external_id
       - source_retrieved_at
       - source_url
       - team
@@ -2712,6 +2780,9 @@ components:
         position:
           type: string
           maxLength: 30
+        source_external_id:
+          type: string
+          readOnly: true
         source_url:
           type: string
           format: uri
@@ -2724,6 +2795,7 @@ components:
       - id
       - name
       - number
+      - source_external_id
       - source_retrieved_at
       - source_url
       - team
@@ -2763,6 +2835,9 @@ components:
         name:
           type: string
           maxLength: 150
+        source_external_id:
+          type: string
+          readOnly: true
         source_url:
           type: string
           format: uri
@@ -2774,6 +2849,7 @@ components:
       required:
       - id
       - name
+      - source_external_id
       - source_retrieved_at
       - source_url
     RefereeStats:
@@ -2796,6 +2872,37 @@ components:
       - referee_id
       - referee_name
       - yellow_cards
+    ReportedPlayer:
+      type: object
+      properties:
+        external_player_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 150
+        team_name:
+          type: string
+          maxLength: 150
+        goals:
+          type: integer
+          minimum: 0
+          nullable: true
+        assists:
+          type: integer
+          minimum: 0
+          nullable: true
+        games:
+          type: integer
+          minimum: 0
+          nullable: true
+      required:
+      - assists
+      - external_player_id
+      - games
+      - goals
+      - name
+      - team_name
     Season:
       type: object
       properties:
@@ -2815,6 +2922,9 @@ components:
         ends_on:
           type: string
           format: date
+        source_external_id:
+          type: string
+          readOnly: true
         source_url:
           type: string
           format: uri
@@ -2828,6 +2938,7 @@ components:
       - id
       - league
       - name
+      - source_external_id
       - source_retrieved_at
       - source_url
       - starts_on
@@ -2858,6 +2969,8 @@ components:
         match_count:
           type: integer
           readOnly: true
+        reported_player_statistics:
+          readOnly: true
         notes:
           type: string
           readOnly: true
@@ -2869,6 +2982,9 @@ components:
           type: string
           format: date-time
           readOnly: true
+        source_external_id:
+          type: string
+          readOnly: true
       required:
       - checksum
       - coverage
@@ -2877,7 +2993,9 @@ components:
       - method
       - notes
       - provider
+      - reported_player_statistics
       - season
+      - source_external_id
       - source_retrieved_at
       - source_url
     Standing:
@@ -2976,6 +3094,9 @@ components:
         city:
           type: string
           maxLength: 100
+        source_external_id:
+          type: string
+          readOnly: true
         source_url:
           type: string
           format: uri
@@ -2987,6 +3108,7 @@ components:
       required:
       - id
       - name
+      - source_external_id
       - source_retrieved_at
       - source_url
   securitySchemes:

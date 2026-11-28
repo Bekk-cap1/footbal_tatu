@@ -18,6 +18,7 @@ from .models import (
 class ProvenanceSerializer(serializers.ModelSerializer):
     def get_fields(self):
         fields = super().get_fields()
+        fields["source_external_id"] = serializers.CharField(read_only=True)
         fields["source_url"] = serializers.URLField(read_only=True)
         fields["source_retrieved_at"] = serializers.DateTimeField(read_only=True)
         return fields
@@ -130,6 +131,7 @@ class SourceDatasetSerializer(ProvenanceSerializer):
             "method",
             "checksum",
             "match_count",
+            "reported_player_statistics",
             "notes",
             "source_url",
             "source_retrieved_at",

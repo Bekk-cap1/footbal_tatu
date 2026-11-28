@@ -7,7 +7,8 @@ from rest_framework import serializers
 from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
 
-from .models import Match, Performance, Season
+from .importing.schema import ReportedPlayer
+from .models import Match, Performance, Season, SourceDataset
 from .pagination import StandardPagination
 
 
@@ -201,3 +202,19 @@ class RefereeStatsView(SeasonStatistics):
             .order_by("-matches", "referee_name", "referee_id")
         )
         return self.paginated(rows)
+
+
+class SourcePlayerStatsView(SeasonStatistics):
+    serializer_class = ReportedPlayer
+
+    @extend_schema(parameters=[season_parameter])
+    def get(self, request):
+        dataset = get_object_or_404(SourceDataset, season=self.get_season())
+        response = self.paginated(dataset.reported_player_statistics)
+        response.data.update(
+            provider=dataset.provider,
+            source_url=dataset.source_url,
+            source_retrieved_at=dataset.source_retrieved_at.isoformat(),
+            description="Source-reported aggregates; not inferred match performances.",
+        )
+        return response

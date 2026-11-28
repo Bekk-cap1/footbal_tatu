@@ -8,7 +8,9 @@ from django.db.models import F, Q
 class Record(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     source_url = models.URLField(max_length=500, blank=True)
+    source_external_id = models.CharField(max_length=100, blank=True)
     source_retrieved_at = models.DateTimeField(null=True, blank=True)
+    source_imported_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -221,4 +223,9 @@ class SourceDataset(Record):
     method = models.CharField(max_length=30)
     checksum = models.CharField(max_length=64)
     match_count = models.PositiveIntegerField(default=0)
+    reported_player_statistics = models.JSONField(default=list, blank=True)
     notes = models.TextField(blank=True)
+
+
+class ImportState(models.Model):
+    provider = models.CharField(max_length=40, primary_key=True)

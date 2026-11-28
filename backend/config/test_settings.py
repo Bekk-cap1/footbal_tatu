@@ -1,6 +1,7 @@
 import os
 
 os.environ["DEBUG"] = "True"
+os.environ["DJANGO_DEBUG"] = "True"
 os.environ["SECRET_KEY"] = "isolated-test-secret-never-use-in-production"
 os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", "sqlite:///:memory:")
 from .settings import *  # noqa: F403, E402
