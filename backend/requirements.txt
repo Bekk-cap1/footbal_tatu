@@ -7,6 +7,7 @@ argon2-cffi-bindings==26.2.0
 asgiref==3.12.1
     # via
     #   django
+    #   django-axes
     #   django-cors-headers
 attrs==26.1.0
     # via
@@ -17,17 +18,20 @@ cffi==2.1.1
 django==6.1.1
     # via
     #   backend
+    #   django-axes
     #   django-cors-headers
     #   django-filter
     #   djangorestframework
     #   drf-spectacular
+django-axes==9.1.0
+    # via backend
 django-cors-headers==4.9.0
     # via backend
 django-environ==0.14.0
     # via backend
 django-filter==26.2
     # via backend
-djangorestframework==3.18.1
+djangorestframework==3.18.3
     # via
     #   backend
     #   drf-spectacular
@@ -49,6 +53,8 @@ pycparser==3.12 ; implementation_name != 'PyPy'
     # via cffi
 pyyaml==6.0.4
     # via drf-spectacular
+redis==8.2.0
+    # via backend
 referencing==0.37.0
     # via
     #   jsonschema

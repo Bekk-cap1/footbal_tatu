@@ -81,35 +81,40 @@ class StandingsView(SeasonStatistics):
         season = self.get_season()
         matches = Match.objects.filter(season=season).order_by()
         table = {}
-        # Two grouped SQL queries regardless of match count; never fetch every match.
+        # UNION ALL keeps both sides in one database snapshot during score corrections.
+        grouped = []
         for side, opponent in [("home", "away"), ("away", "home")]:
             played = Q(status=Match.Status.FINISHED)
             own, other = f"{side}_score", f"{opponent}_score"
-            rows = matches.values(f"{side}_team_id", f"{side}_team__name").annotate(
-                played=Count("id", filter=played),
-                won=Count("id", filter=played & Q(**{f"{own}__gt": F(other)})),
-                drawn=Count("id", filter=played & Q(**{own: F(other)})),
-                lost=Count("id", filter=played & Q(**{f"{own}__lt": F(other)})),
-                goals_for=Sum(own, filter=played, default=0),
-                goals_against=Sum(other, filter=played, default=0),
-            )
-            for row in rows:
-                team = row[f"{side}_team_id"]
-                result = table.setdefault(
-                    team,
-                    dict(
-                        team_id=team,
-                        team_name=row[f"{side}_team__name"],
-                        played=0,
-                        won=0,
-                        drawn=0,
-                        lost=0,
-                        goals_for=0,
-                        goals_against=0,
-                    ),
+            grouped.append(
+                matches.values(
+                    team_id=F(f"{side}_team_id"), team_name=F(f"{side}_team__name")
+                ).annotate(
+                    played=Count("id", filter=played),
+                    won=Count("id", filter=played & Q(**{f"{own}__gt": F(other)})),
+                    drawn=Count("id", filter=played & Q(**{own: F(other)})),
+                    lost=Count("id", filter=played & Q(**{f"{own}__lt": F(other)})),
+                    goals_for=Sum(own, filter=played, default=0),
+                    goals_against=Sum(other, filter=played, default=0),
                 )
-                for field in ["played", "won", "drawn", "lost", "goals_for", "goals_against"]:
-                    result[field] += row[field]
+            )
+        for row in grouped[0].union(grouped[1], all=True).order_by():
+            team = row["team_id"]
+            result = table.setdefault(
+                team,
+                dict(
+                    team_id=team,
+                    team_name=row["team_name"],
+                    played=0,
+                    won=0,
+                    drawn=0,
+                    lost=0,
+                    goals_for=0,
+                    goals_against=0,
+                ),
+            )
+            for field in ["played", "won", "drawn", "lost", "goals_for", "goals_against"]:
+                result[field] += row[field]
         for row in table.values():
             row["goal_difference"] = row["goals_for"] - row["goals_against"]
             row["points"] = row["won"] * 3 + row["drawn"]

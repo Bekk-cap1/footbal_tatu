@@ -115,3 +115,17 @@ def test_csrf_protects_session_writes(game):
     client = APIClient(enforce_csrf_checks=True)
     client.force_login(user)
     assert client.post("/api/v1/teams/", {"name": "CSRF"}).status_code == 403
+
+
+def test_match_team_and_date_filters(client, game):
+    match, _ = game
+    assert client.get("/api/v1/matches/", {"team": str(match.away_team_id)}).data["count"] == 1
+    assert (
+        client.get("/api/v1/matches/", {"team": str(Team.objects.create(name="Absent").pk)}).data[
+            "count"
+        ]
+        == 0
+    )
+    assert client.get("/api/v1/matches/?kickoff_after=2100-01-01T00:00:00Z").data["count"] == 0
+    assert client.get("/api/v1/matches/?kickoff_before=2000-01-01T00:00:00Z").data["count"] == 0
+    assert client.get("/api/v1/matches/?kickoff_after=invalid").status_code == 400

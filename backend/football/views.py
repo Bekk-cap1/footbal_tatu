@@ -1,4 +1,7 @@
-from django.db import transaction
+from collections.abc import Mapping
+from contextlib import contextmanager
+
+from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers, status, viewsets
@@ -7,23 +10,35 @@ from rest_framework.response import Response
 
 from . import models
 from . import serializers as api
+from .filters import MatchFilter
+
+
+@contextmanager
+def validated_write():
+    try:
+        with transaction.atomic():
+            yield
+    except IntegrityError as exc:
+        raise ValidationError(
+            "Write conflicts with an existing record or database constraint."
+        ) from exc
 
 
 class SafeViewSet(viewsets.ModelViewSet):
     """Serialize writes to prevent concurrent edits bypassing cross-record validation."""
 
     def create(self, request, *args, **kwargs):
-        with transaction.atomic():
+        with validated_write():
             self.lock_domain()
             return super().create(request, *args, **kwargs)
 
     def update(self, request, *args, **kwargs):
-        with transaction.atomic():
+        with validated_write():
             self.lock_domain()
             return super().update(request, *args, **kwargs)
 
     def destroy(self, request, *args, **kwargs):
-        with transaction.atomic():
+        with validated_write():
             self.lock_domain()
             try:
                 return super().destroy(request, *args, **kwargs)
@@ -83,15 +98,7 @@ class RefereeViewSet(SafeViewSet):
 class MatchViewSet(SafeViewSet):
     queryset = models.Match.objects.select_related("home_team", "away_team", "season", "referee")
     serializer_class = api.MatchSerializer
-    filterset_fields = [
-        "season",
-        "season__league",
-        "home_team",
-        "away_team",
-        "referee",
-        "status",
-        "round",
-    ]
+    filterset_class = MatchFilter
     ordering_fields = ["kickoff", "round", "created_at"]
 
 
@@ -102,6 +109,8 @@ class PerformanceViewSet(SafeViewSet):
     ordering_fields = ["goals", "assists", "created_at"]
 
     def lock_domain(self):
+        if not isinstance(self.request.data, Mapping):
+            raise ValidationError("Expected a JSON object.")
         old = self.get_object() if self.action != "create" else None
         match_id = old.match_id if old else self.request.data.get("match")
         player_id = old.player_id if old else self.request.data.get("player")

@@ -32,7 +32,7 @@ def test_standings_only_finished_and_constant_queries(client, game, django_asser
         home_score=99,
         away_score=0,
     )
-    with django_assert_num_queries(3):
+    with django_assert_num_queries(2):
         response = client.get(url("standings", match))
     assert response.status_code == 200, response.data
     alpha, beta = response.data["results"]
