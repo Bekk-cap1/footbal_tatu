@@ -14,3 +14,5 @@ coverage.xml
 schema.generated.yml
 celerybeat-schedule*
 .celerybeat-schedule*
+
+openapi.generated.json

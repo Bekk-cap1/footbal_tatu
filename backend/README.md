@@ -270,3 +270,6 @@ PostgreSQL EXPLAIN observations. Calendar pages select a bounded ID window befor
 loading team details; standings use group-specific covering indexes. Stable UUID
 tiebreakers preserve page consistency. Unchanged imports refresh provenance
 without saving unchanged results or generating duplicate notifications.
+
+Frontend handoff: [FRONTEND_API.md](FRONTEND_API.md), with request/response examples
+and [OpenAPI JSON](openapi.json) for Swagger/Postman import.

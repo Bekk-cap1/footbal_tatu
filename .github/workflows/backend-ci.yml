@@ -64,6 +64,8 @@ jobs:
       - run: uv run pytest --cov=football --cov-report=xml --cov-report=term-missing
       - run: uv run python manage.py spectacular --validate --fail-on-warn --file schema.generated.yml
       - run: diff -u schema.yml schema.generated.yml
+      - run: uv run python manage.py spectacular --format openapi-json --validate --fail-on-warn --file openapi.generated.json
+      - run: diff -u openapi.json openapi.generated.json
       - run: uv run pip-audit --progress-spinner off
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
